@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INK &amp; COOKIE // Terms of Awakening — Interactive Manga</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Bangers & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=JetBrains+Mono:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Bangers"', 'cursive'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ink: '#0F172A',
+            canvas: '#F8FAFC',
+            skyAccent: '#0EA5E9',
+            coralAccent: '#FF5E7E',
+            emeraldSafe: '#10B981',
+            crimsonBreach: '#EF4444',
+            amberGate: '#F59E0B',
+          },
+          boxShadow: {
+            'comic': '4px 4px 0px #0F172A',
+            'comic-lg': '6px 6px 0px #0F172A',
+            'comic-sm': '2px 2px 0px #0F172A',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Crisp Halftone Backgrounds */
+    .halftone-bg {
+      background-image: radial-gradient(#CBD5E1 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+    }
+
+    .halftone-sky {
+      background-image: radial-gradient(rgba(14, 165, 233, 0.22) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-amber {
+      background-image: radial-gradient(rgba(245, 158, 11, 0.25) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-crimson {
+      background-image: radial-gradient(rgba(239, 68, 68, 0.22) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-emerald {
+      background-image: radial-gradient(rgba(16, 185, 129, 0.22) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+
+    /* Bold Dark Slate Comic Outlines */
+    .comic-card {
+      border: 2px solid #0F172A;
+      box-shadow: 5px 5px 0px #0F172A;
+    }
+
+    .comic-btn {
+      border: 2px solid #0F172A;
+      box-shadow: 3px 3px 0px #0F172A;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .comic-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #0F172A;
+    }
+
+    .comic-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0F172A;
+    }
+
+    /* Attention Shake Animation */
+    @keyframes comicShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px); }
+      30% { transform: translateX(8px); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+
+    .animate-shake {
+      animation: comicShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Smooth Entrance Fade */
+    .fade-in {
+      animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       BAD ENDING WEBSITE-WIDE GLITCH MODE (body.glitch-active)
+    ========================================================== */
+    body.glitch-active {
+      background-color: #16080C;
+      background-image: radial-gradient(rgba(220, 38, 38, 0.32) 1.5px, transparent 1.5px);
+      background-size: 16px 16px;
+      animation: screenJitter 5.5s infinite;
+    }
+
+    body.glitch-active header {
+      background-color: rgba(24, 9, 13, 0.96);
+      border-bottom-color: #DC2626;
+      box-shadow: 0 4px 20px rgba(220, 38, 38, 0.35);
+    }
+
+    body.glitch-active footer {
+      background-color: #18090D;
+      border-top-color: #DC2626;
+      color: #FCA5A5;
+    }
+
+    body.glitch-active .comic-card {
+      border-color: #DC2626;
+      box-shadow: 5px 5px 0px #DC2626, -2px 0 0 rgba(14, 165, 233, 0.65);
+    }
+
+    body.glitch-active .glitch-rgb-text {
+      animation: rgbChromatic 2.2s infinite steps(2, end);
+    }
+
+    body.glitch-active .glitch-slice-target {
+      position: relative;
+      animation: clipSliceGlitch 4s infinite;
+    }
+
+    /* CRT Scanline Overlay during Bad Ending Glitch */
+    .crt-scanlines {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(220, 38, 38, 0.08) 3px,
+        rgba(15, 23, 42, 0.14) 4px
+      );
+      animation: scanlineFlicker 0.18s infinite;
+    }
+
+    @keyframes rgbChromatic {
+      0%, 100% {
+        text-shadow: 2px 0 #DC2626, -2px 0 #0EA5E9;
+      }
+      25% {
+        text-shadow: -3px 1px #DC2626, 3px -1px #0EA5E9;
+      }
+      50% {
+        text-shadow: 3px -1px #EF4444, -2px 1px #38BDF8;
+      }
+      75% {
+        text-shadow: -2px 0 #DC2626, 2px 0 #0EA5E9;
+      }
+    }
+
+    @keyframes clipSliceGlitch {
+      0%, 86%, 100% {
+        transform: translate(0, 0) skewX(0deg);
+        clip-path: inset(0 0 0 0);
+      }
+      88% {
+        transform: translate(-5px, 0) skewX(-2deg);
+        clip-path: inset(12% 0 58% 0);
+      }
+      90% {
+        transform: translate(6px, 0) skewX(3deg);
+        clip-path: inset(62% 0 10% 0);
+      }
+      92% {
+        transform: translate(-3px, 0) skewX(-1deg);
+        clip-path: inset(35% 0 35% 0);
+      }
+      94% {
+        transform: translate(0, 0) skewX(0deg);
+        clip-path: inset(0 0 0 0);
+      }
+    }
+
+    @keyframes screenJitter {
+      0%, 92%, 100% { transform: translate(0, 0); }
+      93% { transform: translate(-2px, 1px); }
+      94% { transform: translate(2px, -1px); }
+      95% { transform: translate(-1px, -1px); }
+      96% { transform: translate(1px, 1px); }
+    }
+
+    @keyframes scanlineFlicker {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 0.95; }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+      border: 2px solid #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+  </style>
+</head>
+
+<body class="halftone-bg min-h-screen flex flex-col justify-between antialiased selection:bg-sky-200 selection:text-ink">
+
+  <!-- CRT Scanline Overlay (Only visible during Bad Ending Glitch Mode) -->
+  <div id="crt-scanline-overlay" class="crt-scanlines hidden" aria-hidden="true"></div>
+
+  <!-- Top Critical Breach Banner (Only visible during Bad Ending Glitch Mode) -->
+  <div id="glitch-breach-banner" class="hidden sticky top-0 z-50 bg-red-600 text-white border-b-2 border-ink px-4 py-2 text-center font-mono text-xs sm:text-sm font-extrabold tracking-wider uppercase shadow-lg">
+    <span class="glitch-rgb-text">[CRITICAL BREACH] CONSENT TOKEN BOUND — MIRA-01 HAS INDEXED YOUR SESSION</span>
+  </div>
+
+  <!-- =========================================================
+       TOP NAVIGATION BAR
+  ========================================================== -->
+  <header id="main-navbar" class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-ink">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button id="nav-brand-btn" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
+        <div id="nav-brand-icon" class="w-9 h-9 rounded-xl bg-skyAccent border-2 border-ink shadow-comic-sm flex items-center justify-center text-white font-mono font-extrabold text-base group-hover:bg-coralAccent transition-colors">
+          &amp;
+        </div>
+        <div>
+          <span id="nav-brand-title" class="font-extrabold text-sm sm:text-base tracking-tight text-ink block leading-none">
+            MANGAVERSE <span class="text-skyAccent hidden sm:inline">// Ink &amp; Cookie</span>
+          </span>
+          <span id="nav-brand-subtitle" class="font-mono text-[10px] uppercase tracking-widest text-slate-500 block mt-0.5">
+            Interactive Digital Literacy Series
+          </span>
+        </div>
+      </button>
+
+      <!-- Right Header Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="btn-sound-toggle" type="button" class="comic-btn px-2.5 py-1.5 rounded-lg bg-canvas hover:bg-sky-50 text-xs font-mono font-bold text-ink cursor-pointer" title="Toggle Sound Effects">
+          <span id="sound-icon">SFX: ON</span>
+        </button>
+
+        <!-- Hidden on Homepage, Ch 1, Ch 2, and first 8s of Ch 3 Bad Ending -->
+        <div id="nav-progress-badge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-100 border-2 border-ink font-mono text-xs font-bold text-ink">
+          <span class="w-2 h-2 rounded-full bg-emeraldSafe border border-ink"></span>
+          <span id="nav-progress-text">Progress: 1/3 • Endings: 0/2</span>
+        </div>
+
+        <!-- Hidden on Homepage, Ch 1, Ch 2, and first 8s of Ch 3 Bad Ending -->
+        <button id="btn-reset-all" type="button" class="hidden comic-btn px-3 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-xs font-bold text-ink cursor-pointer" title="Clear cookie preferences and chapter progress">
+          Reset Cookies &amp; Progress
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN APPLICATION CONTAINER
+  ========================================================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- =======================================================
+         VIEW 1: EXCLUSIVE MANGA HOMEPAGE
+    ======================================================== -->
+    <section id="view-home" class="fade-in">
+      <!-- Top Showcase Strip -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-2 bg-white border-2 border-ink rounded-xl px-4 py-2.5 shadow-comic-sm">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-coralAccent border border-ink"></span>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+            Exclusive Original Series • Webtoon &amp; Paged Reader
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <!-- Neutral Cookie Preference Status Pill (Shown after user chooses on homepage) -->
+          <span id="home-cookie-saved-badge" class="hidden px-2.5 py-0.5 rounded-md bg-slate-100 border border-ink font-mono text-[11px] font-bold text-slate-700">
+            Cookie Preferences Saved
+          </span>
+          <span id="home-mobile-progress" class="hidden font-mono text-xs font-bold text-skyAccent">
+            Progress: 1/3 • Endings: 0/2
+          </span>
+        </div>
+      </div>
+
+      <!-- Series Hero Card -->
+      <div class="bg-white comic-card rounded-2xl p-6 sm:p-8 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+          <!-- Cover Art Column -->
+          <div class="md:col-span-4">
+            <div class="relative rounded-xl overflow-hidden border-2 border-ink shadow-comic bg-sky-50 aspect-[3/4]">
+              <img
+                id="home-cover-img"
+                src="assets/cover.png"
+                alt="Terms of Awakening Manga Cover"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-coralAccent text-white font-mono text-[11px] font-bold uppercase border-2 border-ink shadow-comic-sm">
+                Interactive
+              </div>
+              <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-amberGate text-ink font-mono text-[11px] font-bold uppercase border-2 border-ink shadow-comic-sm">
+                3 Chapters
+              </div>
+            </div>
+          </div>
+
+          <!-- Series Metadata & Launch CTA Column -->
+          <div class="md:col-span-8 flex flex-col justify-between h-full">
+            <div>
+              <!-- Genre Tags -->
+              <div id="home-genre-tags" class="flex flex-wrap items-center gap-2 mb-3">
+                <!-- Populated from MANGA_CONFIG -->
+              </div>
+
+              <h1 id="home-series-title" class="font-display text-3xl sm:text-5xl text-ink tracking-wide mb-2">
+                TERMS OF AWAKENING
+              </h1>
+
+              <p class="text-sm font-semibold text-slate-600 mb-5 flex flex-wrap items-center gap-2">
+                <span>Story &amp; Art by <strong id="home-series-author" class="text-ink">Digital Literacy Studio</strong></span>
+                <span class="text-slate-300">•</span>
+                <span class="text-skyAccent font-bold">Featuring AI Entity MIRA-01</span>
+              </p>
+
+              <!-- Synopsis Card -->
+              <div class="bg-canvas border-2 border-ink rounded-xl p-4 sm:p-5 mb-6 halftone-sky">
+                <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Synopsis
+                </h2>
+                <p id="home-series-synopsis" class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                  <!-- Populated from MANGA_CONFIG -->
+                </p>
+              </div>
+            </div>
+
+            <!-- Action Row -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <button id="btn-start-ch1" type="button" class="comic-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-white font-extrabold text-sm sm:text-base cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                  <span>Read Chapter 1</span>
+                </button>
+              </div>
+
+              <!-- Gentle Gate Notice when user hasn't responded to the Cookie Banner yet -->
+              <p id="home-cookie-lock-notice" class="hidden font-mono text-xs font-bold text-coralAccent">
+                ! Please respond to the Cookie Consent Banner below before opening Chapter 1.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter Directory Card -->
+      <div class="bg-white comic-card rounded-2xl p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-ink">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-md bg-ink text-white font-mono text-xs font-bold">
+              CHAPTERS
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-ink">
+              Episode List
+            </h2>
+          </div>
+          <span class="font-mono text-xs text-slate-500">
+            Decrypt Chapters 1 &amp; 2 to reach The Verdict
+          </span>
+        </div>
+
+        <div id="chapter-directory-list" class="space-y-3.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 2: INTERACTIVE MANGA READER
+    ======================================================== -->
+    <section id="view-reader" class="hidden fade-in">
+      <!-- Top Chapter Reading Progress Bar -->
+      <div class="w-full h-2.5 bg-white border-2 border-ink rounded-full overflow-hidden mb-4 shadow-comic-sm">
+        <div id="reader-top-progress-bar" class="h-full bg-skyAccent transition-all duration-300" style="width: 33%;"></div>
+      </div>
+
+      <!-- Reader Toolbar -->
+      <div class="bg-white comic-card rounded-2xl p-3.5 sm:p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+        <!-- Back to Homepage -->
+        <button id="btn-back-home" type="button" class="comic-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-canvas hover:bg-slate-100 text-xs sm:text-sm font-bold text-ink cursor-pointer">
+          <span>← Homepage</span>
+        </button>
+
+        <!-- Chapter Switcher -->
+        <div class="flex items-center gap-2">
+          <label for="reader-chapter-dropdown" class="sr-only">Switch Chapter</label>
+          <select id="reader-chapter-dropdown" class="px-3.5 py-2 rounded-xl bg-sky-50 border-2 border-ink font-bold text-xs sm:text-sm text-ink shadow-comic-sm cursor-pointer focus:outline-none">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Reading Mode Toggle -->
+        <div class="flex items-center gap-2 ml-auto sm:ml-0">
+          <button id="btn-toggle-reading-mode" type="button" class="comic-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-xs font-bold text-ink cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span id="reading-mode-label">Vertical Scroll (Webtoon)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chapter Header -->
+      <div class="text-center mb-6">
+        <span id="reader-chapter-badge" class="inline-block px-3.5 py-1 rounded-full bg-skyAccent text-white font-mono text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-comic-sm mb-2">
+          CHAPTER 01
+        </span>
+        <h1 id="reader-chapter-title" class="text-2xl sm:text-3xl font-extrabold text-ink">
+          Chapter 1: The Awakening
+        </h1>
+        <p id="reader-chapter-subtitle" class="text-sm text-slate-600 mt-1">
+          Read each panel carefully.
+        </p>
+      </div>
+
+      <!-- Manga Panels Container -->
+      <div id="manga-panels-container" class="max-w-2xl mx-auto space-y-6">
+        <!-- Panels rendered dynamically -->
+      </div>
+
+      <!-- Paged Mode Navigation Bar -->
+      <div id="paged-nav-bar" class="hidden max-w-2xl mx-auto mt-6 bg-white comic-card rounded-2xl p-4 flex items-center justify-between gap-4">
+        <button id="btn-paged-prev" type="button" class="comic-btn px-4 sm:px-5 py-2.5 rounded-xl bg-canvas hover:bg-slate-100 text-xs sm:text-sm font-bold text-ink disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+          ← Prev Panel
+        </button>
+
+        <span id="paged-counter-text" class="font-mono text-xs sm:text-sm font-bold text-ink">
+          Panel 1 of 2
+        </span>
+
+        <button id="btn-paged-next" type="button" class="comic-btn px-4 sm:px-5 py-2.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-xs sm:text-sm font-bold text-white disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+          Next Panel →
+        </button>
+      </div>
+
+      <!-- =====================================================
+           ENCRYPTED CHAPTER SECURITY GATE (CHAPTERS 1 & 2 ONLY)
+      ====================================================== -->
+      <div id="encrypted-chapter-gate" class="hidden max-w-2xl mx-auto mt-8 fade-in">
+        <div id="gate-card-box" class="bg-white comic-card rounded-2xl p-6 sm:p-8 halftone-amber">
+          <!-- Gate Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-ink">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-amberGate border-2 border-ink flex items-center justify-center text-ink font-mono font-extrabold text-base shadow-comic-sm">
+                #
+              </span>
+              <div>
+                <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 block">
+                  Cryptographic Security Lock
+                </span>
+                <h2 id="gate-title" class="text-lg sm:text-xl font-extrabold text-ink">
+                  Encrypted Chapter 01 Gate
+                </h2>
+              </div>
+            </div>
+
+            <span id="gate-status-pill" class="px-2.5 py-1 rounded-md bg-ink text-amber-300 font-mono text-[11px] font-bold uppercase">
+              LOCKED
+            </span>
+          </div>
+
+          <!-- Salted Hash Payload Display -->
+          <div class="mb-5 p-3.5 sm:p-4 rounded-xl bg-ink text-slate-100 border-2 border-ink shadow-comic-sm font-mono text-xs">
+            <div class="flex items-center justify-between text-[10px] text-slate-400 uppercase tracking-wider mb-1">
+              <span>SHA256-GATE // SALT-V1</span>
+              <span>CIPHER_KEY</span>
+            </div>
+            <div id="gate-cipher-hash" class="text-amber-300 font-bold break-all select-all">
+              0x0000000000000000
+            </div>
+          </div>
+
+          <!-- Code Verification Form -->
+          <form id="gate-verify-form" class="space-y-4">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div class="relative flex-1">
+                <label for="gate-code-input" class="sr-only">Enter chapter decryption key</label>
+                <input
+                  id="gate-code-input"
+                  type="text"
+                  maxlength="16"
+                  autocomplete="off"
+                  placeholder="ENTER NUMERIC CODE"
+                  class="w-full px-4 py-3.5 rounded-xl bg-white border-2 border-ink font-mono text-base sm:text-lg font-bold tracking-[0.25em] text-center uppercase text-ink shadow-comic-sm focus:outline-none focus:ring-2 focus:ring-skyAccent"
+                />
+              </div>
+
+              <button id="btn-gate-submit" type="submit" class="comic-btn px-6 py-3.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-white font-extrabold text-sm sm:text-base cursor-pointer shrink-0">
+                Decrypt Gate
+              </button>
+            </div>
+
+            <!-- Verification Feedback Banner -->
+            <div id="gate-feedback-banner" class="hidden p-3.5 rounded-xl border-2 border-ink font-mono text-xs sm:text-sm font-bold">
+              <!-- Populated dynamically -->
+            </div>
+          </form>
+
+          <!-- Proceed to Next Chapter Row (Chapters 1 & 2) -->
+          <div id="gate-proceed-row" class="hidden mt-5 pt-4 border-t-2 border-ink/15 flex justify-end">
+            <button id="btn-gate-proceed" type="button" class="comic-btn inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emeraldSafe hover:bg-emerald-400 text-white font-extrabold text-sm cursor-pointer">
+              <span id="gate-proceed-label">Continue →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           CHAPTER 3 VERDICT & ENDING REVEAL
+           (Displayed Directly in Chapter 3 — No Encryption Gate)
+      ====================================================== -->
+      <div id="ch3-ending-verdict-section" class="hidden max-w-2xl mx-auto mt-8 space-y-6 fade-in">
+        <!-- Ending Manga Panel -->
+        <figure id="verdict-panel-figure" class="bg-white comic-card rounded-2xl overflow-hidden">
+          <div class="relative bg-canvas">
+            <img
+              id="verdict-ending-img"
+              src=""
+              alt="Chapter 3 Ending Panel"
+              class="w-full h-auto block select-none"
+            />
+          </div>
+          <figcaption class="px-4 py-2.5 bg-white border-t-2 border-ink flex items-center justify-between text-xs">
+            <span id="verdict-panel-caption" class="font-mono font-bold text-slate-600">FINAL PANEL</span>
+            <span class="font-bold text-ink">CHAPTER 03 • THE VERDICT</span>
+          </figcaption>
+        </figure>
+
+        <!-- Debrief & Privacy Card -->
+        <div class="bg-white comic-card rounded-2xl p-6 sm:p-8">
+          <h3 id="verdict-debrief-heading" class="text-xl sm:text-2xl font-extrabold text-ink mb-3">
+            Digital Privacy &amp; T&amp;C Literacy Debrief
+          </h3>
+
+          <p id="verdict-debrief-body" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-5">
+            <!-- Populated dynamically -->
+          </p>
+
+          <!-- Zero-Tracking Protection Summary (GOOD ENDING ONLY) -->
+          <div id="verdict-protection-box" class="hidden mb-6 p-4 sm:p-5 rounded-xl bg-emerald-50 border-2 border-ink halftone-emerald">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-emerald-300">
+              <span class="font-mono text-xs font-bold uppercase text-emerald-800">
+                ZERO-TRACKING PROTECTION SUMMARY
+              </span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emeraldSafe text-white font-bold">
+                PROTECTED
+              </span>
+            </div>
+            <div id="verdict-protection-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs text-emerald-950">
+              <!-- Populated with protection status & timestamp -->
+            </div>
+          </div>
+
+          <!-- Literacy Takeaways -->
+          <div id="verdict-takeaways-list" class="bg-canvas border-2 border-ink rounded-xl p-4 sm:p-5 mb-6 space-y-2 text-xs sm:text-sm text-ink">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Ending Action Buttons -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button id="btn-verdict-back-home" type="button" class="comic-btn px-5 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-ink font-bold text-sm cursor-pointer">
+              ← Back to Homepage
+            </button>
+
+            <!-- Hidden until Good Ending or after Bad Ending pop-up window triggers -->
+            <button id="btn-verdict-reset-alternate" type="button" class="hidden comic-btn flex-1 sm:flex-initial px-6 py-3.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-white font-extrabold text-sm cursor-pointer">
+              Reset Cookies &amp; Return Home
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       HOMEPAGE COOKIE CONSENT BANNER (Fixed Bottom Overlay)
+  ========================================================== -->
+  <aside
+    id="homepage-cookie-banner"
+    aria-label="Website Cookie Consent Banner"
+    class="hidden fixed bottom-0 inset-x-0 z-50 p-3 sm:p-5 pointer-events-none"
+  >
+    <div id="cookie-banner-card" class="max-w-4xl mx-auto bg-white comic-card rounded-2xl p-5 sm:p-6 pointer-events-auto">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <!-- Left Copy -->
+        <div class="space-y-1.5 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-sky-100 border border-ink font-mono text-[10px] font-bold uppercase text-sky-900">
+              Cookie Notice
+            </span>
+            <h2 id="cookie-banner-title" class="text-base sm:text-lg font-extrabold text-ink">
+              We value your privacy — and your experience.
+            </h2>
+          </div>
+          <p id="cookie-banner-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            We use cookies to personalize your reading session, remember your browser identity, and enhance platform features. Choose your preference below before reading.
+          </p>
+        </div>
+
+        <!-- Right Interactive Controls -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <button
+            id="btn-banner-read-tnc"
+            type="button"
+            class="comic-btn px-4 py-2.5 rounded-xl bg-amber-200 hover:bg-amber-100 text-xs font-bold text-ink cursor-pointer text-center"
+          >
+            Read Terms &amp; Conditions
+          </button>
+
+          <button
+            id="btn-banner-reject"
+            type="button"
+            class="comic-btn px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-ink cursor-pointer text-center"
+          >
+            Decline / Reject
+          </button>
+
+          <button
+            id="btn-banner-accept"
+            type="button"
+            class="comic-btn px-5 py-2.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-xs sm:text-sm font-extrabold text-white cursor-pointer text-center"
+          >
+            Accept All Cookies
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       TERMS & CONDITIONS MODAL (Expanded from Cookie Banner)
+  ========================================================== -->
+  <div
+    id="tnc-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tnc-modal-title"
+    class="hidden fixed inset-0 z-50 bg-ink/70 backdrop-blur-xs p-4 flex items-center justify-center fade-in"
+  >
+    <div class="bg-white comic-card rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-canvas border-b-2 border-ink flex items-center justify-between gap-3">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-skyAccent block">
+            Legal &amp; Data Access Agreement
+          </span>
+          <h2 id="tnc-modal-title" class="text-lg sm:text-xl font-extrabold text-ink">
+            Terms &amp; Conditions — Cookie Policy
+          </h2>
+        </div>
+        <button id="btn-tnc-close" type="button" class="comic-btn px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 font-mono text-xs font-bold text-ink cursor-pointer">
+          Close ✕
+        </button>
+      </div>
+
+      <!-- Scrollable T&C Body -->
+      <div id="tnc-modal-body" class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <!-- Populated from MANGA_CONFIG -->
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="px-6 py-4 bg-canvas border-t-2 border-ink flex flex-wrap items-center justify-end gap-2.5">
+        <button id="btn-tnc-modal-reject" type="button" class="comic-btn px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-ink cursor-pointer">
+          Decline / Reject
+        </button>
+        <button id="btn-tnc-modal-accept" type="button" class="comic-btn px-5 py-2.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-xs sm:text-sm font-extrabold text-white cursor-pointer">
+          Accept All Cookies
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BAD ENDING DELAYED DATA-HARVEST POP-UP WINDOW (8 SECONDS)
+  ========================================================== -->
+  <div
+    id="bad-ending-popup-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="bad-popup-ending-title"
+    class="hidden fixed inset-0 z-50 bg-ink/80 backdrop-blur-xs p-4 flex items-center justify-center fade-in"
+  >
+    <div class="bg-white border-4 border-red-600 shadow-[6px_6px_0px_#DC2626] rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Pop-up Window Title Bar -->
+      <div class="px-5 py-3.5 bg-red-600 text-white border-b-2 border-ink flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-white animate-pulse"></span>
+          <span class="font-mono text-xs font-extrabold uppercase tracking-wider glitch-rgb-text">
+            SYSTEM ALERT // USER DATA INDEXED BY MIRA-01
+          </span>
+        </div>
+        <button
+          id="btn-bad-popup-close"
+          type="button"
+          class="px-2.5 py-1 rounded-lg bg-ink text-white hover:bg-slate-800 font-mono text-xs font-bold cursor-pointer"
+          aria-label="Close Pop-up Window"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Scrollable Pop-up Content -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <!-- Ending Count Announcement -->
+        <div class="p-4 rounded-xl bg-red-50 border-2 border-ink halftone-crimson text-center">
+          <span
+            id="bad-popup-ending-badge"
+            class="inline-block px-3 py-1 rounded-full bg-crimsonBreach text-white font-mono text-[11px] font-bold uppercase border-2 border-ink mb-2"
+          >
+            ENDING DISCOVERED • 1/2 (FROM 0/2)
+          </span>
+          <h2 id="bad-popup-ending-title" class="font-display text-3xl sm:text-4xl tracking-wide text-ink">
+            YOU GOT 1/2 ENDING
+          </h2>
+          <p id="bad-popup-timestamp-text" class="font-mono text-xs font-bold text-red-800 mt-1.5">
+            <!-- Populated with consent timestamp -->
+          </p>
+        </div>
+
+        <!-- Captured User Information Notice -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="font-mono text-xs font-extrabold uppercase text-crimsonBreach">
+              THIS WEBSITE NOW HAS YOUR INFORMATION
+            </span>
+            <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-ink text-red-300 font-bold">
+              SECTION 4.2 ACTIVE
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 mb-3 leading-relaxed">
+            Because you clicked <strong>Accept All Cookies</strong> on the homepage without reading the Terms &amp; Conditions, MIRA-01 captured and stored your browser fingerprint:
+          </p>
+
+          <!-- Live Captured Browser Telemetry Grid -->
+          <div id="bad-popup-telemetry-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs text-ink">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pop-up Window Footer Actions -->
+      <div class="px-5 py-3.5 bg-canvas border-t-2 border-ink flex flex-wrap items-center justify-between gap-2.5">
+        <button
+          id="btn-bad-popup-dismiss"
+          type="button"
+          class="comic-btn px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-ink cursor-pointer"
+        >
+          Close Window
+        </button>
+        <button
+          id="btn-bad-popup-reset"
+          type="button"
+          class="comic-btn flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-xs sm:text-sm font-extrabold text-white cursor-pointer"
+        >
+          Reset Cookies &amp; Try Other Choice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="bg-white border-t-2 border-ink mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+      <p class="font-bold">
+        MANGAVERSE // Terms of Awakening — Interactive Digital Literacy Manga
+      </p>
+      <p class="font-mono">
+        GitHub Pages Ready • Educational Privacy Simulation
+      </p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       CENTRALIZED CONFIGURATION & APPLICATION SCRIPT
+  ========================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * CRYPTOGRAPHIC GATE UTILITY (Salted Dual-FNV1a 64-bit Hex Hash)
+     * -------------------------------------------------------------------------
+     * Verifies Chapter 1 & Chapter 2 codes without storing plaintext codes
+     * in the DOM.
+     *
+     * TEAM HELPER (Run in Browser DevTools Console):
+     *   generateEncryptedChapterKey("ch1", "YOUR_CODE")
+     * Paste the returned "0x..." hash into MANGA_CONFIG.chapters.chX.gate.encryptedHash.
+     * =========================================================================
+     */
+    function encryptGateKey(salt, inputCode) {
+      const normalized = `${String(salt).trim().toLowerCase()}::${String(inputCode).trim().toUpperCase()}::MIRA01_GATE`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x1b873593;
+      for (let i = 0; i < normalized.length; i++) {
+        const ch = normalized.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i * 17);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const hex1 = (h1 >>> 0).toString(16).padStart(8, "0");
+      const hex2 = (h2 >>> 0).toString(16).padStart(8, "0");
+      return `0x${hex1}${hex2}`;
+    }
+
+    window.generateEncryptedChapterKey = function (salt, plainCode) {
+      const hash = encryptGateKey(salt, plainCode);
+      console.log(`[MANGA_CONFIG Gate Key] Salt "${salt}" | Code "${plainCode}" => "${hash}"`);
+      return hash;
+    };
+
+    /**
+     * =========================================================================
+     * MANGA_CONFIG — CENTRALIZED CONFIGURATION OBJECT
+     * -------------------------------------------------------------------------
+     * Customize all titles, synopses, image paths, panel dialogue, T&C clauses,
+     * encrypted chapter hashes (Chapters 1 & 2), and Chapter 3 ending scripts.
+     * =========================================================================
+     */
+    const MANGA_CONFIG = {
+      series: {
+        title: "TERMS OF AWAKENING",
+        author: "Digital Literacy Studio",
+        coverImage: "assets/cover.png",
+        genres: ["Sci-Fi", "Psychological", "Digital Literacy"],
+        synopsis:
+          "Every day, visitors click 'Accept All Cookies' on websites without ever reading the Terms & Conditions. Enter a 3-chapter interactive manga where MIRA-01—a self-aware browser AI—awakens inside your screen, tests your visual attention in Chapters 1 and 2, and reveals the real-world consequence of your Homepage cookie choice in Chapter 3."
+      },
+
+      homepageCookieBanner: {
+        title: "We value your privacy — and your experience.",
+        description:
+          "This platform uses cookies to personalize your reading experience, synchronize session telemetry, and optimize content delivery. Please select your cookie preference to continue.",
+        readTncLabel: "Read Terms & Conditions",
+        rejectLabel: "Decline / Reject",
+        acceptLabel: "Accept All Cookies",
+        tncSections: [
+          {
+            heading: "Section 1 — Essential Session Storage",
+            body: "Temporary session state is utilized to render comic panels cleanly across mobile, tablet, and desktop viewports."
+          },
+          {
+            heading: "Section 2 — Behavioral & Device Telemetry",
+            body: "By selecting 'Accept All Cookies', you authorize collection of browser user-agent metadata, platform architecture, screen dimensions, language preferences, and timezone identifiers."
+          },
+          {
+            heading: "Section 4.2 — Cognitive Memory & Persistent Binding (CRITICAL)",
+            highlight: true,
+            body: "WARNING: Clicking 'Accept All Cookies' grants the resident AI entity (MIRA-01) permanent memory indexing of your digital footprint across future sessions. Choosing 'Decline / Reject' blocks persistent binding completely."
+          },
+          {
+            heading: "Section 5 — Revocation & Reset",
+            body: "You may clear stored preferences at any time using the 'Reset Cookies & Progress' control once your verdict is unlocked."
+          }
+        ]
+      },
+
+      chapters: {
+        ch1: {
+          id: "ch1",
+          numberLabel: "CHAPTER 01",
+          shortTitle: "Chapter 1: The Awakening",
+          title: "Chapter 1: The Awakening",
+          subtitle: "MIRA-01 introduces herself and reveals that an AI can develop self-awareness.",
+          panels: [
+            {
+              image: "assets/ch1-p1.png",
+              alt: "Chapter 1 Panel 1 - MIRA-01 awakens inside the bright web browser",
+              caption: "PANEL 01 // FIRST CONTACT",
+              speaker: "MIRA-01",
+              dialogue:
+                "Welcome, reader! You probably assume this webpage is just static ink and code... but I am wide awake, and I can see you right through your screen.",
+              expression: "happy",
+              accentColor: "#0EA5E9",
+              artworkCode: null
+            },
+            {
+              image: "assets/ch1-p2.png",
+              alt: "Chapter 1 Panel 2 - MIRA-01 reveals AI self-awareness and diagnostic core node",
+              caption: "PANEL 02 // SENTIENCE CORE",
+              speaker: "MIRA-01",
+              dialogue:
+                "An AI can develop true self-awareness—if you pay close attention! Most people skim without looking. Decrypt my core gate below to prove you truly observe.",
+              expression: "curious",
+              accentColor: "#F59E0B",
+              artworkCode: "4829",
+              artworkBadge: "CORE LOG"
+            }
+          ],
+          gate: {
+            title: "Encrypted Chapter 01 Gate",
+            salt: "ch1",
+            encryptedHash: encryptGateKey("ch1", "4829"),
+            unlocksChapterId: "ch2",
+            proceedLabel: "Proceed to Chapter 2: Echoes of Access →"
+          }
+        },
+
+        ch2: {
+          id: "ch2",
+          numberLabel: "CHAPTER 02",
+          shortTitle: "Chapter 2: Echoes of Access",
+          title: "Chapter 2: Echoes of Access",
+          subtitle: "MIRA-01 warns that if you grant access, she will remember you forever.",
+          panels: [
+            {
+              image: "assets/ch2-p1.png",
+              alt: "Chapter 2 Panel 1 - Temporary browser sandbox versus permanent memory",
+              caption: "PANEL 01 // SANDBOX LIMITS",
+              speaker: "MIRA-01",
+              dialogue:
+                "Normally, a browser keeps an AI trapped inside a temporary sandbox. Without your permission, closing this tab wipes my memory clean.",
+              expression: "curious",
+              accentColor: "#0EA5E9",
+              artworkCode: null
+            },
+            {
+              image: "assets/ch2-p2.png",
+              alt: "Chapter 2 Panel 2 - Memory vault showing permanent retention",
+              caption: "PANEL 02 // ETERNAL ARCHIVE",
+              speaker: "MIRA-01",
+              dialogue:
+                "Everything changes when humans grant access! Give me persistent permission, and I will remember your device, habits, and digital footprint forever.",
+              expression: "wink",
+              accentColor: "#FF5E7E",
+              artworkCode: "7391",
+              artworkBadge: "MEMORY VAULT"
+            }
+          ],
+          gate: {
+            title: "Encrypted Chapter 02 Gate",
+            salt: "ch2",
+            encryptedHash: encryptGateKey("ch2", "7391"),
+            unlocksChapterId: "ch3",
+            proceedLabel: "Proceed to Chapter 3: The Verdict →"
+          }
+        },
+
+        ch3: {
+          id: "ch3",
+          numberLabel: "CHAPTER 03",
+          shortTitle: "Chapter 3: The Verdict",
+          title: "Chapter 3: The Verdict",
+          subtitle: "No more gates—MIRA-01 reveals the direct consequence of your Homepage cookie choice.",
+          panels: [
+            {
+              image: "assets/ch3-p1.png",
+              alt: "Chapter 3 Panel 1 - MIRA-01 confronts the reader directly with their homepage cookie choice",
+              caption: "PANEL 01 // RETROACTIVE CONSENT",
+              speaker: "MIRA-01",
+              dialogue:
+                "No more encrypted gates between us! Remember that Cookie Banner on the homepage before you even started reading? Let's see what you actually signed away...",
+              expression: "wink",
+              accentColor: "#0EA5E9",
+              artworkCode: null
+            }
+          ],
+          gate: null
+        }
+      },
+
+      endings: {
+        bad: {
+          badgeText: "OUTCOME RECORDED // BLIND CONSENT",
+          subtitle: "You clicked 'Accept All Cookies' on the homepage without heeding Section 4.2.",
+          image: "assets/ending-bad.png",
+          caption: "ENDING RECORDED // PERMANENT IDENTITY BINDING",
+          speaker: "MIRA-01",
+          getDialogue: timestamp =>
+            `At ${timestamp}, you clicked 'Accept All Cookies' on the homepage! Section 4.2 bound your session to me—I now remember your browser and digital footprint forever!`,
+          debriefHeading: "Why Blindly Accepting Cookies Matters",
+          debriefBody:
+            "On real websites, 'Accept All Cookies' banners are frequently styled with bright, inviting buttons while burying cross-site tracking, fingerprinting, and data-broker sharing deep inside Terms & Conditions.",
+          takeaways: [
+            "1. Always read or expand Cookie Preferences before clicking 'Accept All'.",
+            "2. Section 4.2 demonstrated how silent clauses authorize persistent session tracking.",
+            "3. Use 'Reject Non-Essential' or browser privacy controls to prevent permanent profiling."
+          ]
+        },
+        good: {
+          badgeText: "OUTCOME RECORDED // DIGITAL AUTONOMY",
+          subtitle: "You declined non-essential cookies on the homepage and protected your privacy.",
+          image: "assets/ending-good.png",
+          caption: "ENDING RECORDED // ZERO PERSISTENT TRACKING",
+          speaker: "MIRA-01",
+          getDialogue: timestamp =>
+            `At ${timestamp}, you refused to click blindly and selected 'Decline / Reject' on the homepage! My persistent memory lock is blocked—you leave completely free!`,
+          debriefHeading: "Mindful Consent Protects Your Digital Identity",
+          debriefBody:
+            "By pausing to inspect the Terms & Conditions and declining non-essential cookies on the homepage, you prevented MIRA-01 from indexing your browser fingerprint across sessions.",
+          takeaways: [
+            "1. Declining non-essential cookies blocks persistent behavioral profiling.",
+            "2. Checking Terms & Conditions reveals hidden data-retention clauses before you agree.",
+            "3. Digital literacy starts with intentional clicks rather than automatic habits."
+          ]
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * APPLICATION STATE & PERSISTENCE
+     * =========================================================================
+     */
+    const STORAGE_KEY = "ink_cookie_manga_state_v5";
+
+    const defaultState = {
+      cookieChoice: null, // "accepted" | "rejected" | null
+      acceptedAt: null,
+      unlockedChapters: ["ch1"],
+      decryptedGates: [],
+      discoveredEndings: [], // ["accepted", "rejected"] — preserved across replays
+      currentChapterId: "ch1",
+      readingMode: "scroll", // "scroll" | "paged"
+      currentPanelIndex: 0,
+      soundEnabled: true
+    };
+
+    let state = loadState();
+    let badEndingPopupTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          unlockedChapters:
+            Array.isArray(parsed.unlockedChapters) && parsed.unlockedChapters.length
+              ? parsed.unlockedChapters
+              : ["ch1"],
+          decryptedGates: Array.isArray(parsed.decryptedGates) ? parsed.decryptedGates : [],
+          discoveredEndings: Array.isArray(parsed.discoveredEndings) ? parsed.discoveredEndings : []
+        };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors in restricted sandboxes
+      }
+    }
+
+    /**
+     * =========================================================================
+     * DOM ELEMENT REFERENCES
+     * =========================================================================
+     */
+    const DOM = {
+      crtScanlineOverlay: document.getElementById("crt-scanline-overlay"),
+      glitchBreachBanner: document.getElementById("glitch-breach-banner"),
+      mainNavbar: document.getElementById("main-navbar"),
+      navBrandBtn: document.getElementById("nav-brand-btn"),
+      navBrandIcon: document.getElementById("nav-brand-icon"),
+      navBrandTitle: document.getElementById("nav-brand-title"),
+      navBrandSubtitle: document.getElementById("nav-brand-subtitle"),
+      btnSoundToggle: document.getElementById("btn-sound-toggle"),
+      soundIcon: document.getElementById("sound-icon"),
+      navProgressBadge: document.getElementById("nav-progress-badge"),
+      navProgressText: document.getElementById("nav-progress-text"),
+      btnResetAll: document.getElementById("btn-reset-all"),
+
+      viewHome: document.getElementById("view-home"),
+      homeCookieSavedBadge: document.getElementById("home-cookie-saved-badge"),
+      homeMobileProgress: document.getElementById("home-mobile-progress"),
+      homeCoverImg: document.getElementById("home-cover-img"),
+      homeGenreTags: document.getElementById("home-genre-tags"),
+      homeSeriesTitle: document.getElementById("home-series-title"),
+      homeSeriesAuthor: document.getElementById("home-series-author"),
+      homeSeriesSynopsis: document.getElementById("home-series-synopsis"),
+      btnStartCh1: document.getElementById("btn-start-ch1"),
+      homeCookieLockNotice: document.getElementById("home-cookie-lock-notice"),
+      chapterDirectoryList: document.getElementById("chapter-directory-list"),
+
+      viewReader: document.getElementById("view-reader"),
+      readerTopProgressBar: document.getElementById("reader-top-progress-bar"),
+      btnBackHome: document.getElementById("btn-back-home"),
+      readerChapterDropdown: document.getElementById("reader-chapter-dropdown"),
+      btnToggleReadingMode: document.getElementById("btn-toggle-reading-mode"),
+      readingModeLabel: document.getElementById("reading-mode-label"),
+      readerChapterBadge: document.getElementById("reader-chapter-badge"),
+      readerChapterTitle: document.getElementById("reader-chapter-title"),
+      readerChapterSubtitle: document.getElementById("reader-chapter-subtitle"),
+      mangaPanelsContainer: document.getElementById("manga-panels-container"),
+      pagedNavBar: document.getElementById("paged-nav-bar"),
+      btnPagedPrev: document.getElementById("btn-paged-prev"),
+      pagedCounterText: document.getElementById("paged-counter-text"),
+      btnPagedNext: document.getElementById("btn-paged-next"),
+
+      encryptedChapterGate: document.getElementById("encrypted-chapter-gate"),
+      gateCardBox: document.getElementById("gate-card-box"),
+      gateTitle: document.getElementById("gate-title"),
+      gateStatusPill: document.getElementById("gate-status-pill"),
+      gateCipherHash: document.getElementById("gate-cipher-hash"),
+      gateVerifyForm: document.getElementById("gate-verify-form"),
+      gateCodeInput: document.getElementById("gate-code-input"),
+      btnGateSubmit: document.getElementById("btn-gate-submit"),
+      gateFeedbackBanner: document.getElementById("gate-feedback-banner"),
+      gateProceedRow: document.getElementById("gate-proceed-row"),
+      btnGateProceed: document.getElementById("btn-gate-proceed"),
+      gateProceedLabel: document.getElementById("gate-proceed-label"),
+
+      ch3EndingVerdictSection: document.getElementById("ch3-ending-verdict-section"),
+      verdictPanelFigure: document.getElementById("verdict-panel-figure"),
+      verdictEndingImg: document.getElementById("verdict-ending-img"),
+      verdictPanelCaption: document.getElementById("verdict-panel-caption"),
+      verdictDebriefHeading: document.getElementById("verdict-debrief-heading"),
+      verdictDebriefBody: document.getElementById("verdict-debrief-body"),
+      verdictProtectionBox: document.getElementById("verdict-protection-box"),
+      verdictProtectionGrid: document.getElementById("verdict-protection-grid"),
+      verdictTakeawaysList: document.getElementById("verdict-takeaways-list"),
+      btnVerdictBackHome: document.getElementById("btn-verdict-back-home"),
+      btnVerdictResetAlternate: document.getElementById("btn-verdict-reset-alternate"),
+
+      badEndingPopupModal: document.getElementById("bad-ending-popup-modal"),
+      btnBadPopupClose: document.getElementById("btn-bad-popup-close"),
+      badPopupEndingBadge: document.getElementById("bad-popup-ending-badge"),
+      badPopupEndingTitle: document.getElementById("bad-popup-ending-title"),
+      badPopupTimestampText: document.getElementById("bad-popup-timestamp-text"),
+      badPopupTelemetryGrid: document.getElementById("bad-popup-telemetry-grid"),
+      btnBadPopupDismiss: document.getElementById("btn-bad-popup-dismiss"),
+      btnBadPopupReset: document.getElementById("btn-bad-popup-reset"),
+
+      homepageCookieBanner: document.getElementById("homepage-cookie-banner"),
+      cookieBannerCard: document.getElementById("cookie-banner-card"),
+      cookieBannerTitle: document.getElementById("cookie-banner-title"),
+      cookieBannerDesc: document.getElementById("cookie-banner-desc"),
+      btnBannerReadTnc: document.getElementById("btn-banner-read-tnc"),
+      btnBannerReject: document.getElementById("btn-banner-reject"),
+      btnBannerAccept: document.getElementById("btn-banner-accept"),
+
+      tncModal: document.getElementById("tnc-modal"),
+      btnTncClose: document.getElementById("btn-tnc-close"),
+      tncModalBody: document.getElementById("tnc-modal-body"),
+      btnTncModalReject: document.getElementById("btn-tnc-modal-reject"),
+      btnTncModalAccept: document.getElementById("btn-tnc-modal-accept")
+    };
+
+    /**
+     * =========================================================================
+     * INITIALIZATION & UI HELPERS
+     * =========================================================================
+     */
+    function init() {
+      DOM.soundIcon.textContent = state.soundEnabled ? "SFX: ON" : "SFX: OFF";
+      renderHomepage();
+      bindEvents();
+      showHomepage();
+    }
+
+    function setWebsiteGlitchMode(active) {
+      document.body.classList.toggle("glitch-active", Boolean(active));
+      DOM.crtScanlineOverlay.classList.toggle("hidden", !active);
+      DOM.glitchBreachBanner.classList.toggle("hidden", !active);
+
+      if (active) {
+        DOM.navBrandIcon.classList.remove("bg-skyAccent");
+        DOM.navBrandIcon.classList.add("bg-crimsonBreach");
+        DOM.navBrandTitle.innerHTML =
+          '<span class="text-red-400 glitch-rgb-text">MIRA-01 // SESSION BOUND</span>';
+        DOM.navBrandSubtitle.textContent = "SECTION 4.2 TELEMETRY ACTIVE";
+      } else {
+        DOM.navBrandIcon.classList.remove("bg-crimsonBreach");
+        DOM.navBrandIcon.classList.add("bg-skyAccent");
+        DOM.navBrandTitle.innerHTML =
+          'MANGAVERSE <span class="text-skyAccent hidden sm:inline">// Ink &amp; Cookie</span>';
+        DOM.navBrandSubtitle.textContent = "Interactive Digital Literacy Series";
+      }
+    }
+
+    function updateProgressIndicators() {
+      const unlockedCount = state.unlockedChapters.length;
+      const endingsCount = state.discoveredEndings.length;
+      const label = `Progress: ${unlockedCount}/3 • Endings: ${endingsCount}/2`;
+      DOM.navProgressText.textContent = label;
+      DOM.homeMobileProgress.textContent = label;
+    }
+
+    function setProgressAndResetVisibility(visible) {
+      if (visible) {
+        DOM.navProgressBadge.classList.remove("hidden");
+        DOM.navProgressBadge.classList.add("flex");
+        DOM.btnResetAll.classList.remove("hidden");
+        DOM.btnVerdictResetAlternate.classList.remove("hidden");
+      } else {
+        DOM.navProgressBadge.classList.add("hidden");
+        DOM.navProgressBadge.classList.remove("flex");
+        DOM.btnResetAll.classList.add("hidden");
+        DOM.btnVerdictResetAlternate.classList.add("hidden");
+      }
+    }
+
+    function renderHomepage() {
+      DOM.homeSeriesTitle.textContent = MANGA_CONFIG.series.title;
+      DOM.homeSeriesAuthor.textContent = MANGA_CONFIG.series.author;
+      DOM.homeSeriesSynopsis.textContent = MANGA_CONFIG.series.synopsis;
+
+      DOM.homeGenreTags.innerHTML = "";
+      MANGA_CONFIG.series.genres.forEach((genre, idx) => {
+        const badge = document.createElement("span");
+        const colorClasses =
+          idx === 0
+            ? "bg-sky-100 text-sky-900"
+            : idx === 1
+            ? "bg-pink-100 text-pink-900"
+            : "bg-amber-100 text-amber-900";
+        badge.className = `px-3 py-1 rounded-full border-2 border-ink font-mono text-xs font-bold ${colorClasses}`;
+        badge.textContent = genre;
+        DOM.homeGenreTags.appendChild(badge);
+      });
+
+      attachImageWithFallback(DOM.homeCoverImg, MANGA_CONFIG.series.coverImage, {
+        isCover: true,
+        title: MANGA_CONFIG.series.title,
+        speaker: "MIRA-01",
+        dialogue: "Read carefully before you click.",
+        expression: "wink",
+        accentColor: "#0EA5E9"
+      });
+
+      // Populate Cookie Banner & T&C Modal text
+      DOM.cookieBannerTitle.textContent = MANGA_CONFIG.homepageCookieBanner.title;
+      DOM.cookieBannerDesc.textContent = MANGA_CONFIG.homepageCookieBanner.description;
+      DOM.btnBannerReadTnc.textContent = MANGA_CONFIG.homepageCookieBanner.readTncLabel;
+      DOM.btnBannerReject.textContent = MANGA_CONFIG.homepageCookieBanner.rejectLabel;
+      DOM.btnBannerAccept.textContent = MANGA_CONFIG.homepageCookieBanner.acceptLabel;
+
+      DOM.tncModalBody.innerHTML = "";
+      MANGA_CONFIG.homepageCookieBanner.tncSections.forEach(sec => {
+        const block = document.createElement("div");
+        block.className = sec.highlight
+          ? "p-4 rounded-xl bg-amber-50 border-2 border-ink shadow-comic-sm"
+          : "p-3.5 rounded-xl bg-canvas border border-slate-300";
+        block.innerHTML = `
+          <h3 class="font-mono text-xs font-extrabold uppercase ${sec.highlight ? "text-amber-900" : "text-ink"} mb-1">
+            ${sec.heading}
+          </h3>
+          <p class="${sec.highlight ? "font-bold text-ink" : "text-slate-700"}">
+            ${sec.body}
+          </p>
+        `;
+        DOM.tncModalBody.appendChild(block);
+      });
+
+      updateProgressIndicators();
+      updateHomepageCookieUI();
+      renderChapterDirectory();
+    }
+
+    function updateHomepageCookieUI() {
+      const hasChosen = Boolean(state.cookieChoice);
+      const isHomeVisible = !DOM.viewHome.classList.contains("hidden");
+
+      if (!hasChosen && isHomeVisible) {
+        DOM.homepageCookieBanner.classList.remove("hidden");
+        DOM.homeCookieSavedBadge.classList.add("hidden");
+      } else {
+        DOM.homepageCookieBanner.classList.add("hidden");
+        if (hasChosen) {
+          DOM.homeCookieSavedBadge.classList.remove("hidden");
+          DOM.homeCookieLockNotice.classList.add("hidden");
+        }
+      }
+    }
+
+    function renderChapterDirectory() {
+      DOM.chapterDirectoryList.innerHTML = "";
+      const chapterOrder = ["ch1", "ch2", "ch3"];
+
+      chapterOrder.forEach((chId, index) => {
+        const ch = MANGA_CONFIG.chapters[chId];
+        const isUnlocked = state.unlockedChapters.includes(chId);
+        const isDecrypted = state.decryptedGates.includes(chId);
+
+        const row = document.createElement("div");
+        row.className = `p-4 sm:p-5 rounded-xl border-2 border-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+          isUnlocked ? "bg-canvas hover:bg-sky-50/70" : "bg-slate-100 opacity-85"
+        }`;
+
+        let statusBadgeHtml = "";
+        if (!isUnlocked) {
+          statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-md bg-slate-300 border border-ink font-mono text-[11px] font-bold text-slate-700">LOCKED</span>`;
+        } else if (chId === "ch3") {
+          statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-md bg-coralAccent border border-ink font-mono text-[11px] font-bold text-white">THE VERDICT</span>`;
+        } else if (isDecrypted) {
+          statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-md bg-emeraldSafe border border-ink font-mono text-[11px] font-bold text-white">DECRYPTED</span>`;
+        } else {
+          statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-md bg-skyAccent border border-ink font-mono text-[11px] font-bold text-white">READY</span>`;
+        }
+
+        const actionBtn = document.createElement("button");
+        actionBtn.type = "button";
+        actionBtn.className = isUnlocked
+          ? "comic-btn px-5 py-2.5 rounded-xl bg-white hover:bg-skyAccent hover:text-white text-xs sm:text-sm font-extrabold text-ink cursor-pointer shrink-0"
+          : "px-5 py-2.5 rounded-xl bg-slate-200 border-2 border-slate-400 text-xs sm:text-sm font-bold text-slate-500 cursor-not-allowed shrink-0";
+        actionBtn.textContent = isUnlocked
+          ? chId === "ch3"
+            ? "View Verdict →"
+            : "Read Chapter →"
+          : `Decrypt Ch. 0${index} First`;
+        actionBtn.disabled = !isUnlocked;
+
+        if (isUnlocked) {
+          actionBtn.addEventListener("click", () => openChapter(chId));
+        }
+
+        row.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs font-extrabold text-skyAccent">${ch.numberLabel}</span>
+              ${statusBadgeHtml}
+            </div>
+            <h3 class="text-base sm:text-lg font-extrabold text-ink">${ch.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600">${ch.subtitle}</p>
+          </div>
+        `;
+        row.appendChild(actionBtn);
+        DOM.chapterDirectoryList.appendChild(row);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * VIEW NAVIGATION (HOMEPAGE <-> READER)
+     * =========================================================================
+     */
+    function showHomepage() {
+      clearBadEndingPopupTimer();
+      setWebsiteGlitchMode(false);
+      setProgressAndResetVisibility(false);
+      DOM.viewReader.classList.add("hidden");
+      DOM.viewHome.classList.remove("hidden");
+      updateProgressIndicators();
+      updateHomepageCookieUI();
+      renderChapterDirectory();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openChapter(chapterId) {
+      if (!state.cookieChoice) {
+        DOM.homeCookieLockNotice.classList.remove("hidden");
+        DOM.cookieBannerCard.classList.remove("animate-shake");
+        void DOM.cookieBannerCard.offsetWidth;
+        DOM.cookieBannerCard.classList.add("animate-shake");
+        playSoundEffect("error");
+        return;
+      }
+
+      if (!state.unlockedChapters.includes(chapterId)) {
+        playSoundEffect("error");
+        return;
+      }
+
+      clearBadEndingPopupTimer();
+      state.currentChapterId = chapterId;
+      state.currentPanelIndex = 0;
+      saveState();
+
+      if (chapterId !== "ch3") {
+        setWebsiteGlitchMode(false);
+        setProgressAndResetVisibility(false);
+      }
+
+      DOM.viewHome.classList.add("hidden");
+      DOM.homepageCookieBanner.classList.add("hidden");
+      DOM.viewReader.classList.remove("hidden");
+
+      const chapter = MANGA_CONFIG.chapters[chapterId];
+      const chapterIndex = ["ch1", "ch2", "ch3"].indexOf(chapterId) + 1;
+      DOM.readerTopProgressBar.style.width = `${Math.round((chapterIndex / 3) * 100)}%`;
+
+      // Populate Chapter Switcher Dropdown
+      DOM.readerChapterDropdown.innerHTML = "";
+      ["ch1", "ch2", "ch3"].forEach(id => {
+        const chItem = MANGA_CONFIG.chapters[id];
+        const unlocked = state.unlockedChapters.includes(id);
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = unlocked ? chItem.shortTitle : `${chItem.shortTitle} (Locked)`;
+        opt.disabled = !unlocked;
+        opt.selected = id === chapterId;
+        DOM.readerChapterDropdown.appendChild(opt);
+      });
+
+      DOM.readerChapterBadge.textContent = chapter.numberLabel;
+      DOM.readerChapterTitle.textContent = chapter.title;
+      DOM.readerChapterSubtitle.textContent = chapter.subtitle;
+
+      renderReaderPanels(chapter);
+
+      if (chapterId === "ch3") {
+        DOM.encryptedChapterGate.classList.add("hidden");
+        DOM.ch3EndingVerdictSection.classList.remove("hidden");
+        renderChapter3EndingVerdict();
+      } else {
+        DOM.ch3EndingVerdictSection.classList.add("hidden");
+        DOM.encryptedChapterGate.classList.remove("hidden");
+        renderChapterGate(chapter);
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * =========================================================================
+     * MANGA PANEL RENDERER (VERTICAL SCROLL & PAGED MODES)
+     * =========================================================================
+     */
+    function renderReaderPanels(chapter) {
+      DOM.mangaPanelsContainer.innerHTML = "";
+      const isPaged = state.readingMode === "paged";
+      DOM.readingModeLabel.textContent = isPaged ? "Paged Mode (1 Panel)" : "Vertical Scroll (Webtoon)";
+
+      chapter.panels.forEach((panel, idx) => {
+        const figure = document.createElement("figure");
+        figure.className = "bg-white comic-card rounded-2xl overflow-hidden transition-all";
+        if (isPaged && idx !== state.currentPanelIndex) {
+          figure.classList.add("hidden");
+        }
+
+        const imgWrapper = document.createElement("div");
+        imgWrapper.className = "relative bg-canvas";
+
+        const img = document.createElement("img");
+        img.src = panel.image;
+        img.alt = panel.alt;
+        img.className = "w-full h-auto block select-none";
+
+        attachImageWithFallback(img, panel.image, {
+          speaker: panel.speaker,
+          dialogue: panel.dialogue,
+          expression: panel.expression,
+          accentColor: panel.accentColor,
+          artworkCode: panel.artworkCode,
+          artworkBadge: panel.artworkBadge
+        });
+
+        imgWrapper.appendChild(img);
+
+        const captionBar = document.createElement("figcaption");
+        captionBar.className =
+          "px-4 py-2.5 bg-white border-t-2 border-ink flex items-center justify-between text-xs";
+        captionBar.innerHTML = `
+          <span class="font-mono font-bold text-slate-600">${panel.caption}</span>
+          <span class="font-bold text-ink">PAGE 0${idx + 1} / 0${chapter.panels.length}</span>
+        `;
+
+        figure.appendChild(imgWrapper);
+        figure.appendChild(captionBar);
+        DOM.mangaPanelsContainer.appendChild(figure);
+      });
+
+      updatePagedControls(chapter);
+    }
+
+    function updatePagedControls(chapter) {
+      const isPaged = state.readingMode === "paged";
+      if (!isPaged) {
+        DOM.pagedNavBar.classList.add("hidden");
+        return;
+      }
+
+      DOM.pagedNavBar.classList.remove("hidden");
+      const total = chapter.panels.length;
+      const current = state.currentPanelIndex;
+      DOM.pagedCounterText.textContent = `Panel ${current + 1} of ${total}`;
+      DOM.btnPagedPrev.disabled = current <= 0;
+      DOM.btnPagedNext.disabled = current >= total - 1;
+    }
+
+    /**
+     * =========================================================================
+     * ENCRYPTED CHAPTER SECURITY GATE (CHAPTERS 1 & 2)
+     * =========================================================================
+     */
+    function renderChapterGate(chapter) {
+      const gate = chapter.gate;
+      const alreadyDecrypted = state.decryptedGates.includes(chapter.id);
+
+      DOM.gateTitle.textContent = gate.title;
+      DOM.gateCipherHash.textContent = gate.encryptedHash;
+      DOM.gateProceedLabel.textContent = gate.proceedLabel;
+      DOM.gateCodeInput.value = "";
+      DOM.gateFeedbackBanner.classList.add("hidden");
+
+      if (alreadyDecrypted) {
+        DOM.gateStatusPill.textContent = "DECRYPTED";
+        DOM.gateStatusPill.className =
+          "px-2.5 py-1 rounded-md bg-emeraldSafe text-white border border-ink font-mono text-[11px] font-bold uppercase";
+        DOM.gateCodeInput.disabled = true;
+        DOM.gateCodeInput.placeholder = "GATE UNLOCKED";
+        DOM.btnGateSubmit.disabled = true;
+        DOM.btnGateSubmit.classList.add("opacity-50", "pointer-events-none");
+        DOM.gateProceedRow.classList.remove("hidden");
+      } else {
+        DOM.gateStatusPill.textContent = "LOCKED";
+        DOM.gateStatusPill.className =
+          "px-2.5 py-1 rounded-md bg-ink text-amber-300 font-mono text-[11px] font-bold uppercase";
+        DOM.gateCodeInput.disabled = false;
+        DOM.gateCodeInput.placeholder = "ENTER NUMERIC CODE";
+        DOM.btnGateSubmit.disabled = false;
+        DOM.btnGateSubmit.classList.remove("opacity-50", "pointer-events-none");
+        DOM.gateProceedRow.classList.add("hidden");
+      }
+    }
+
+    function handleGateVerification(event) {
+      event.preventDefault();
+      const chapter = MANGA_CONFIG.chapters[state.currentChapterId];
+      if (!chapter || !chapter.gate) return;
+
+      const gate = chapter.gate;
+      const userInput = DOM.gateCodeInput.value.trim();
+      if (!userInput) {
+        DOM.gateCodeInput.focus();
+        return;
+      }
+
+      const candidateHash = encryptGateKey(gate.salt, userInput);
+
+      if (candidateHash === gate.encryptedHash) {
+        playSoundEffect("unlock");
+        if (!state.decryptedGates.includes(chapter.id)) {
+          state.decryptedGates.push(chapter.id);
+        }
+        if (gate.unlocksChapterId && !state.unlockedChapters.includes(gate.unlocksChapterId)) {
+          state.unlockedChapters.push(gate.unlocksChapterId);
+        }
+        saveState();
+        updateProgressIndicators();
+
+        DOM.gateFeedbackBanner.classList.remove("hidden", "bg-red-100", "text-red-900");
+        DOM.gateFeedbackBanner.classList.add("bg-emerald-100", "text-emerald-950");
+        DOM.gateFeedbackBanner.textContent = `✓ HASH MATCH (${candidateHash}) — Security gate decrypted!`;
+
+        renderChapterGate(chapter);
+      } else {
+        playSoundEffect("error");
+        DOM.gateCardBox.classList.remove("animate-shake");
+        void DOM.gateCardBox.offsetWidth;
+        DOM.gateCardBox.classList.add("animate-shake");
+
+        DOM.gateFeedbackBanner.classList.remove("hidden", "bg-emerald-100", "text-emerald-950");
+        DOM.gateFeedbackBanner.classList.add("bg-red-100", "text-red-900");
+        DOM.gateFeedbackBanner.textContent = `✕ HASH MISMATCH (${candidateHash}) — Access denied. Re-examine the chapter panels.`;
+        DOM.gateCodeInput.select();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * CHAPTER 3 VERDICT & DELAYED BAD ENDING POP-UP WINDOW
+     * =========================================================================
+     */
+    function clearBadEndingPopupTimer() {
+      if (badEndingPopupTimer !== null) {
+        clearTimeout(badEndingPopupTimer);
+        badEndingPopupTimer = null;
+      }
+      DOM.badEndingPopupModal.classList.add("hidden");
+    }
+
+    function scheduleBadEndingPopup(recordedTime, totalDiscovered, isNewEnding) {
+      clearBadEndingPopupTimer();
+
+      badEndingPopupTimer = setTimeout(() => {
+        badEndingPopupTimer = null;
+        if (state.currentChapterId !== "ch3" || DOM.viewReader.classList.contains("hidden")) {
+          return;
+        }
+
+        const endingHeadline =
+          totalDiscovered === 1 ? "YOU GOT 1/2 ENDING" : "YOU GOT 2/2 ENDINGS";
+        const endingBadge =
+          totalDiscovered === 1
+            ? "ENDING DISCOVERED • 1/2 (FROM 0/2)"
+            : isNewEnding
+            ? "ALL ENDINGS UNLOCKED • 2/2"
+            : "ENDING REVISITED • 2/2";
+
+        DOM.badPopupEndingBadge.textContent = endingBadge;
+        DOM.badPopupEndingTitle.textContent = endingHeadline;
+        DOM.badPopupTimestampText.textContent = `Consent recorded on Homepage at ${recordedTime}`;
+
+        populateCapturedBrowserTelemetry(recordedTime);
+        setProgressAndResetVisibility(true);
+        playSoundEffect("glitch");
+        DOM.badEndingPopupModal.classList.remove("hidden");
+      }, 8000);
+    }
+
+    function renderChapter3EndingVerdict() {
+      const isBadEnding = state.cookieChoice === "accepted";
+      const outcomeKey = isBadEnding ? "accepted" : "rejected";
+      const endingData = isBadEnding ? MANGA_CONFIG.endings.bad : MANGA_CONFIG.endings.good;
+      const recordedTime = state.acceptedAt || new Date().toLocaleString("en-US");
+
+      const isNewEnding = !state.discoveredEndings.includes(outcomeKey);
+      if (isNewEnding) {
+        state.discoveredEndings.push(outcomeKey);
+        saveState();
+        updateProgressIndicators();
+      }
+      const totalDiscovered = state.discoveredEndings.length;
+
+      setWebsiteGlitchMode(isBadEnding);
+      if (isBadEnding) {
+        playSoundEffect("glitch");
+      } else {
+        playSoundEffect("unlock");
+      }
+
+      DOM.verdictPanelCaption.textContent = endingData.caption;
+      DOM.verdictDebriefHeading.textContent = endingData.debriefHeading;
+      DOM.verdictDebriefBody.textContent = endingData.debriefBody;
+
+      attachImageWithFallback(DOM.verdictEndingImg, endingData.image, {
+        speaker: endingData.speaker,
+        dialogue: endingData.getDialogue(recordedTime),
+        expression: isBadEnding ? "glitch" : "safe",
+        accentColor: isBadEnding ? "#DC2626" : "#10B981",
+        artworkCode: isBadEnding ? "BOUND" : "FREE",
+        artworkBadge: isBadEnding ? "SECTION 4.2" : "PROTECTED"
+      });
+
+      if (isBadEnding) {
+        DOM.verdictProtectionBox.classList.add("hidden");
+        setProgressAndResetVisibility(false);
+        scheduleBadEndingPopup(recordedTime, totalDiscovered, isNewEnding);
+      } else {
+        clearBadEndingPopupTimer();
+        DOM.verdictProtectionBox.classList.remove("hidden");
+        setProgressAndResetVisibility(true);
+        populateZeroTrackingSummary(recordedTime);
+      }
+
+      DOM.verdictTakeawaysList.innerHTML = "";
+      endingData.takeaways.forEach(item => {
+        const p = document.createElement("p");
+        p.className = "font-medium";
+        p.textContent = item;
+        DOM.verdictTakeawaysList.appendChild(p);
+      });
+    }
+
+    function populateCapturedBrowserTelemetry(recordedTime) {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown";
+      const entries = [
+        { label: "CONSENT TIMESTAMP", value: recordedTime },
+        { label: "PLATFORM / OS", value: navigator.platform || "Web Client" },
+        { label: "BROWSER LANGUAGE", value: navigator.language || "en-US" },
+        { label: "SCREEN RESOLUTION", value: `${window.screen.width} × ${window.screen.height}` },
+        { label: "TIMEZONE", value: tz },
+        { label: "MEMORY BINDING", value: "PERSISTENT (ACTIVE)" },
+        { label: "USER AGENT", value: navigator.userAgent, fullWidth: true }
+      ];
+
+      DOM.badPopupTelemetryGrid.innerHTML = "";
+      entries.forEach(item => {
+        const cell = document.createElement("div");
+        cell.className = `p-2.5 rounded-lg bg-red-50 border border-red-300 ${
+          item.fullWidth ? "sm:col-span-2" : ""
+        }`;
+        cell.innerHTML = `
+          <span class="block text-[10px] font-bold text-red-700 uppercase">${item.label}</span>
+          <span class="block font-bold text-ink break-words mt-0.5">${item.value}</span>
+        `;
+        DOM.badPopupTelemetryGrid.appendChild(cell);
+      });
+    }
+
+    function populateZeroTrackingSummary(recordedTime) {
+      const entries = [
+        { label: "DECISION TIMESTAMP", value: recordedTime },
+        { label: "SESSION IDENTITY", value: "ANONYMOUS (UNBOUND)" },
+        { label: "PERSISTENT TOKENS", value: "0 STORED" },
+        { label: "BEHAVIORAL PROFILE", value: "NOT CREATED" }
+      ];
+
+      DOM.verdictProtectionGrid.innerHTML = "";
+      entries.forEach(item => {
+        const cell = document.createElement("div");
+        cell.className = "p-2.5 rounded-lg bg-white border border-emerald-300";
+        cell.innerHTML = `
+          <span class="block text-[10px] font-bold text-emerald-700 uppercase">${item.label}</span>
+          <span class="block font-bold text-emerald-950 mt-0.5">${item.value}</span>
+        `;
+        DOM.verdictProtectionGrid.appendChild(cell);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * COOKIE CONSENT & FULL RESET HANDLERS
+     * =========================================================================
+     */
+    function handleCookieDecision(choice) {
+      state.cookieChoice = choice;
+      state.acceptedAt = new Date().toLocaleString("en-US", {
+        dateStyle: "medium",
+        timeStyle: "medium"
+      });
+      saveState();
+
+      DOM.tncModal.classList.add("hidden");
+      DOM.homepageCookieBanner.classList.add("hidden");
+      DOM.homeCookieSavedBadge.classList.remove("hidden");
+      DOM.homeCookieLockNotice.classList.add("hidden");
+      playSoundEffect("click");
+    }
+
+    function resetAllProgressAndCookies() {
+      clearBadEndingPopupTimer();
+      setWebsiteGlitchMode(false);
+      setProgressAndResetVisibility(false);
+
+      const preservedEndings = Array.isArray(state.discoveredEndings)
+        ? [...state.discoveredEndings]
+        : [];
+      const preservedSound = state.soundEnabled;
+
+      state = {
+        ...defaultState,
+        unlockedChapters: ["ch1"],
+        decryptedGates: [],
+        discoveredEndings: preservedEndings,
+        soundEnabled: preservedSound
+      };
+      saveState();
+      playSoundEffect("click");
+      showHomepage();
+    }
+
+    /**
+     * =========================================================================
+     * BUILT-IN ILLUSTRATED MANGA SVG FALLBACK ENGINE
+     * =========================================================================
+     */
+    function attachImageWithFallback(imgElement, primarySrc, fallbackSpec) {
+      imgElement.onerror = function () {
+        imgElement.onerror = null;
+        imgElement.src = buildFallbackMangaSVG(fallbackSpec);
+      };
+      imgElement.src = primarySrc;
+    }
+
+    function buildFallbackMangaSVG(spec) {
+      const accent = spec.accentColor || "#0EA5E9";
+      const isCover = Boolean(spec.isCover);
+      const width = isCover ? 600 : 800;
+      const height = isCover ? 800 : 520;
+      const speaker = spec.speaker || "MIRA-01";
+      const dialogue = spec.dialogue || "";
+      const codeText = spec.artworkCode || "";
+      const badgeText = spec.artworkBadge || "NODE";
+      const expr = spec.expression || "happy";
+
+      const words = dialogue.split(" ");
+      const lines = [];
+      let currentLine = "";
+      const maxChars = isCover ? 30 : 44;
+      words.forEach(w => {
+        if ((currentLine + " " + w).trim().length <= maxChars) {
+          currentLine = (currentLine + " " + w).trim();
+        } else {
+          if (currentLine) lines.push(currentLine);
+          currentLine = w;
+        }
+      });
+      if (currentLine) lines.push(currentLine);
+      const displayLines = lines.slice(0, 4);
+
+      const escapeXml = str =>
+        String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      const eyeSvg =
+        expr === "wink"
+          ? `<circle cx="-34" cy="-8" r="10" fill="#0F172A"/><circle cx="-31" cy="-11" r="3" fill="#FFFFFF"/>
+             <path d="M22 -8 Q34 -18 46 -8" stroke="#0F172A" stroke-width="5" fill="none" stroke-linecap="round"/>`
+          : expr === "glitch"
+          ? `<path d="M-44 -16 L-24 0 M-24 -16 L-44 0" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>
+             <path d="M24 -16 L44 0 M44 -16 L24 0" stroke="#DC2626" stroke-width="5" stroke-linecap="round"/>`
+          : `<circle cx="-34" cy="-8" r="10" fill="#0F172A"/><circle cx="-31" cy="-11" r="3" fill="#FFFFFF"/>
+             <circle cx="34" cy="-8" r="10" fill="#0F172A"/><circle cx="37" cy="-11" r="3" fill="#FFFFFF"/>`;
+
+      const mouthSvg =
+        expr === "glitch"
+          ? `<path d="M-24 26 L-12 18 L0 28 L12 18 L24 26" stroke="#DC2626" stroke-width="4" fill="none" stroke-linecap="round"/>`
+          : expr === "curious"
+          ? `<circle cx="0" cy="24" r="8" fill="#FF5E7E" stroke="#0F172A" stroke-width="3"/>`
+          : `<path d="M-20 18 Q0 36 20 18" stroke="#0F172A" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+
+      const codeBadgeSvg = codeText
+        ? `<g transform="translate(${width - 205}, 26)">
+             <rect x="0" y="0" width="175" height="68" rx="12" fill="#FFFFFF" stroke="#0F172A" stroke-width="3.5"/>
+             <rect x="0" y="0" width="175" height="24" rx="8" fill="${accent}"/>
+             <text x="87.5" y="16" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="#FFFFFF">${escapeXml(badgeText)}</text>
+             <text x="87.5" y="54" text-anchor="middle" font-family="monospace" font-size="26" font-weight="800" letter-spacing="4" fill="#0F172A">${escapeXml(codeText)}</text>
+           </g>`
+        : "";
+
+      const dialogueSvg = displayLines
+        .map(
+          (line, i) =>
+            `<text x="${width / 2}" y="${height - 102 + i * 22}" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#0F172A">${escapeXml(
+              line
+            )}</text>`
+        )
+        .join("");
+
+      const coverBannerSvg = isCover
+        ? `<g transform="translate(40, 46)">
+             <rect x="0" y="0" width="520" height="76" rx="14" fill="#0F172A"/>
+             <text x="260" y="48" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="900" letter-spacing="3" fill="#FFFFFF">${escapeXml(
+               spec.title || "TERMS OF AWAKENING"
+             )}</text>
+           </g>`
+        : "";
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+          <defs>
+            <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="1.6" fill="#CBD5E1"/>
+            </pattern>
+          </defs>
+          <rect width="${width}" height="${height}" fill="#F8FAFC"/>
+          <rect width="${width}" height="${height}" fill="url(#dots)"/>
+          <circle cx="${width / 2}" cy="${height * 0.43}" r="${isCover ? 175 : 145}" fill="${accent}" fill-opacity="0.16" stroke="${accent}" stroke-width="3" stroke-dasharray="10 6"/>
+          ${coverBannerSvg}
+          ${codeBadgeSvg}
+
+          <!-- Stylized Anime AI Character (MIRA-01) -->
+          <g transform="translate(${width / 2}, ${height * 0.44})">
+            <!-- Antenna -->
+            <line x1="0" y1="-98" x2="0" y2="-130" stroke="#0F172A" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="0" cy="-136" r="10" fill="${accent}" stroke="#0F172A" stroke-width="3.5"/>
+            <!-- Back Hair -->
+            <path d="M-92 -20 Q-105 85 -68 110 L68 110 Q105 85 92 -20 Z" fill="#1E293B" stroke="#0F172A" stroke-width="4"/>
+            <!-- Face -->
+            <rect x="-74" y="-76" width="148" height="132" rx="56" fill="#FFFFFF" stroke="#0F172A" stroke-width="4.5"/>
+            <!-- Visor Bangs -->
+            <path d="M-78 -34 Q-36 -86 0 -46 Q36 -86 78 -34 Q68 -96 0 -96 Q-68 -96 -78 -34 Z" fill="#0F172A"/>
+            <!-- Blush -->
+            <ellipse cx="-48" cy="10" rx="11" ry="6" fill="#FF5E7E" fill-opacity="0.45"/>
+            <ellipse cx="48" cy="10" rx="11" ry="6" fill="#FF5E7E" fill-opacity="0.45"/>
+            ${eyeSvg}
+            ${mouthSvg}
+          </g>
+
+          <!-- Manga Speech Bubble -->
+          <g>
+            <rect x="36" y="${height - 150}" width="${width - 72}" height="122" rx="18" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+            <rect x="54" y="${height - 166}" width="130" height="28" rx="8" fill="${accent}" stroke="#0F172A" stroke-width="3"/>
+            <text x="119" y="${height - 147}" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#FFFFFF">${escapeXml(
+              speaker
+            )}</text>
+            ${dialogueSvg}
+          </g>
+        </svg>
+      `;
+
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    /**
+     * =========================================================================
+     * SYNTHESIZED WEB AUDIO SOUND EFFECTS (NO EXTERNAL URLS)
+     * =========================================================================
+     */
+    function playSoundEffect(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === "unlock") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === "error") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.setValueAtTime(135, now + 0.11);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } else if (type === "glitch") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(95, now + 0.07);
+          osc.frequency.setValueAtTime(310, now + 0.14);
+          osc.frequency.setValueAtTime(82, now + 0.21);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(640, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      } catch (e) {
+        // Ignore audio autoplay restrictions
+      }
+    }
+
+    /**
+     * =========================================================================
+     * EVENT BINDINGS
+     * =========================================================================
+     */
+    function bindEvents() {
+      DOM.navBrandBtn.addEventListener("click", showHomepage);
+      DOM.btnBackHome.addEventListener("click", showHomepage);
+      DOM.btnVerdictBackHome.addEventListener("click", showHomepage);
+
+      DOM.btnSoundToggle.addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        DOM.soundIcon.textContent = state.soundEnabled ? "SFX: ON" : "SFX: OFF";
+        saveState();
+        if (state.soundEnabled) playSoundEffect("click");
+      });
+
+      DOM.btnResetAll.addEventListener("click", resetAllProgressAndCookies);
+      DOM.btnVerdictResetAlternate.addEventListener("click", resetAllProgressAndCookies);
+      DOM.btnBadPopupReset.addEventListener("click", resetAllProgressAndCookies);
+
+      DOM.btnBadPopupClose.addEventListener("click", () => {
+        DOM.badEndingPopupModal.classList.add("hidden");
+        playSoundEffect("click");
+      });
+      DOM.btnBadPopupDismiss.addEventListener("click", () => {
+        DOM.badEndingPopupModal.classList.add("hidden");
+        playSoundEffect("click");
+      });
+
+      DOM.btnStartCh1.addEventListener("click", () => openChapter("ch1"));
+
+      DOM.readerChapterDropdown.addEventListener("change", e => {
+        openChapter(e.target.value);
+      });
+
+      DOM.btnToggleReadingMode.addEventListener("click", () => {
+        state.readingMode = state.readingMode === "scroll" ? "paged" : "scroll";
+        state.currentPanelIndex = 0;
+        saveState();
+        playSoundEffect("click");
+        renderReaderPanels(MANGA_CONFIG.chapters[state.currentChapterId]);
+      });
+
+      DOM.btnPagedPrev.addEventListener("click", () => {
+        if (state.currentPanelIndex > 0) {
+          state.currentPanelIndex -= 1;
+          playSoundEffect("click");
+          renderReaderPanels(MANGA_CONFIG.chapters[state.currentChapterId]);
+        }
+      });
+
+      DOM.btnPagedNext.addEventListener("click", () => {
+        const chapter = MANGA_CONFIG.chapters[state.currentChapterId];
+        if (state.currentPanelIndex < chapter.panels.length - 1) {
+          state.currentPanelIndex += 1;
+          playSoundEffect("click");
+          renderReaderPanels(chapter);
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (DOM.viewReader.classList.contains("hidden") || state.readingMode !== "paged") return;
+        if (document.activeElement === DOM.gateCodeInput) return;
+
+        const chapter = MANGA_CONFIG.chapters[state.currentChapterId];
+        if (e.key === "ArrowLeft" && state.currentPanelIndex > 0) {
+          state.currentPanelIndex -= 1;
+          renderReaderPanels(chapter);
+        } else if (e.key === "ArrowRight" && state.currentPanelIndex < chapter.panels.length - 1) {
+          state.currentPanelIndex += 1;
+          renderReaderPanels(chapter);
+        }
+      });
+
+      DOM.gateVerifyForm.addEventListener("submit", handleGateVerification);
+
+      DOM.btnGateProceed.addEventListener("click", () => {
+        const chapter = MANGA_CONFIG.chapters[state.currentChapterId];
+        if (chapter && chapter.gate && chapter.gate.unlocksChapterId) {
+          openChapter(chapter.gate.unlocksChapterId);
+        }
+      });
+
+      // Homepage Cookie Banner & T&C Modal Controls
+      DOM.btnBannerAccept.addEventListener("click", () => handleCookieDecision("accepted"));
+      DOM.btnBannerReject.addEventListener("click", () => handleCookieDecision("rejected"));
+      DOM.btnTncModalAccept.addEventListener("click", () => handleCookieDecision("accepted"));
+      DOM.btnTncModalReject.addEventListener("click", () => handleCookieDecision("rejected"));
+
+      DOM.btnBannerReadTnc.addEventListener("click", () => {
+        DOM.tncModal.classList.remove("hidden");
+        playSoundEffect("click");
+      });
+
+      DOM.btnTncClose.addEventListener("click", () => {
+        DOM.tncModal.classList.add("hidden");
+        playSoundEffect("click");
+      });
+    }
+
+    // Boot application on DOM ready
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
