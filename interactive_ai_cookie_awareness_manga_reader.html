@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KomaRead // Cookie &amp; Consciousness — Interactive Manga</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Comic Neue / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            comic: ['"Comic Neue"', 'cursive'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ink: '#0F172A',
+            cloud: '#F8FAFC',
+            skyAccent: '#0EA5E9',
+            coralAccent: '#FF5E7E',
+            mintSafe: '#10B981',
+            amberWarn: '#F59E0B',
+          },
+          boxShadow: {
+            'comic': '4px 4px 0px #0F172A',
+            'comic-lg': '6px 6px 0px #0F172A',
+            'comic-sm': '2px 2px 0px #0F172A',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle Manga Screentone Halftone Background */
+    .halftone-bg {
+      background-image: radial-gradient(#CBD5E1 1.15px, transparent 1.15px);
+      background-size: 18px 18px;
+    }
+
+    .halftone-pink {
+      background-image: radial-gradient(rgba(255, 94, 126, 0.22) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-sky {
+      background-image: radial-gradient(rgba(14, 165, 233, 0.2) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+
+    /* Crisp Comic Panel Borders & Tactile Button Hover */
+    .comic-card {
+      border: 2px solid #0F172A;
+      box-shadow: 5px 5px 0px #0F172A;
+    }
+
+    .comic-btn {
+      border: 2px solid #0F172A;
+      box-shadow: 3px 3px 0px #0F172A;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .comic-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #0F172A;
+    }
+
+    .comic-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0F172A;
+    }
+
+    /* Smooth View Fade */
+    .fade-in {
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Clean Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+      border: 2px solid #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+  </style>
+</head>
+
+<body class="halftone-bg min-h-screen flex flex-col justify-between antialiased selection:bg-sky-200 selection:text-ink">
+
+  <!-- =========================================================
+       TOP NAVIGATION BAR (Bright Manga Reader Header)
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-ink">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <button id="nav-logo-btn" type="button" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
+        <div class="w-9 h-9 rounded-lg bg-skyAccent border-2 border-ink shadow-comic-sm flex items-center justify-center text-white font-extrabold text-lg group-hover:bg-coralAccent transition-colors">
+          K
+        </div>
+        <div>
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-ink block leading-none">
+            KomaRead
+          </span>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-slate-500 block mt-0.5">
+            Interactive Manga
+          </span>
+        </div>
+      </button>
+
+      <!-- Navigation Actions -->
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <button id="nav-home-btn" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-ink hover:bg-sky-50 border-2 border-transparent hover:border-ink transition-all cursor-pointer">
+          Home
+        </button>
+        <button id="nav-about-btn" type="button" class="comic-btn px-3.5 py-2 rounded-lg bg-amber-300 hover:bg-amber-200 text-xs sm:text-sm font-bold text-ink cursor-pointer">
+          About Project
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTENT AREA
+  ========================================================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- =======================================================
+         VIEW 1: HOMEPAGE (EXCLUSIVE SINGLE MANGA SERIES)
+    ======================================================== -->
+    <section id="view-home" class="fade-in">
+      <!-- Exclusive Showcase Banner -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-2 bg-white border-2 border-ink rounded-xl px-4 py-2.5 shadow-comic-sm">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-coralAccent border border-ink"></span>
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+            Featured Exclusive Interactive Title
+          </span>
+        </div>
+        <span class="text-xs font-medium text-slate-500">
+          1 Series Available • Digital Literacy Edition
+        </span>
+      </div>
+
+      <!-- Hero Manga Detail Card -->
+      <div class="bg-white comic-card rounded-2xl p-6 sm:p-8 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
+          
+          <!-- Manga Cover Column -->
+          <div class="md:col-span-4">
+            <div class="relative rounded-xl overflow-hidden border-2 border-ink shadow-comic bg-sky-50 aspect-[3/4]">
+              <img
+                id="home-cover-img"
+                src="assets/cover.png"
+                alt="Cookie & Consciousness Manga Cover"
+                class="w-full h-full object-cover"
+              />
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-coralAccent text-white font-mono text-[11px] font-bold uppercase border-2 border-ink shadow-comic-sm">
+                Interactive
+              </div>
+            </div>
+          </div>
+
+          <!-- Series Info & CTA Column -->
+          <div class="md:col-span-8 flex flex-col justify-between h-full">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-3" id="home-genre-tags">
+                <!-- Populated from MANGA_CONFIG -->
+              </div>
+
+              <h1 id="home-title" class="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight mb-2">
+                Cookie &amp; Consciousness
+              </h1>
+
+              <p class="text-sm font-semibold text-slate-600 mb-5 flex items-center gap-2">
+                <span>By <strong id="home-author" class="text-ink">Digital Literacy Studio</strong></span>
+                <span class="text-slate-300">•</span>
+                <span class="text-sky-600 font-bold">Status: Complete (3 Chapters + Endings)</span>
+              </p>
+
+              <!-- Synopsis Box -->
+              <div class="bg-cloud border-2 border-ink rounded-xl p-4 sm:p-5 mb-6 halftone-sky">
+                <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Synopsis
+                </h2>
+                <p id="home-synopsis" class="text-sm sm:text-base text-slate-800 leading-relaxed">
+                  <!-- Populated from MANGA_CONFIG -->
+                </p>
+              </div>
+            </div>
+
+            <!-- Primary CTA Row -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button id="btn-read-first" type="button" class="comic-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-white font-extrabold text-sm sm:text-base cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span>Read Chapter 1</span>
+              </button>
+
+              <button id="btn-jump-ch3" type="button" class="comic-btn px-5 py-3.5 rounded-xl bg-white hover:bg-pink-50 text-ink font-bold text-sm cursor-pointer">
+                Jump to Chapter 3
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter List Card -->
+      <div class="bg-white comic-card rounded-2xl p-6 sm:p-8">
+        <div class="flex items-center justify-between pb-4 mb-5 border-b-2 border-ink">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-md bg-ink text-white font-mono text-xs font-bold">
+              CHAPTERS
+            </span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-ink">
+              Episode List
+            </h2>
+          </div>
+          <span class="font-mono text-xs text-slate-500">
+            Click any episode to read
+          </span>
+        </div>
+
+        <div id="chapter-list-container" class="space-y-3">
+          <!-- Populated dynamically from MANGA_CONFIG -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 2: INTERACTIVE MANGA READER VIEW
+    ======================================================== -->
+    <section id="view-reader" class="hidden fade-in">
+      <!-- Sticky Reader Control Toolbar -->
+      <div class="bg-white comic-card rounded-2xl p-3.5 sm:p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+        <!-- Back to Series -->
+        <button id="btn-back-series" type="button" class="comic-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cloud hover:bg-slate-100 text-xs sm:text-sm font-bold text-ink cursor-pointer">
+          <span>← Back to Series</span>
+        </button>
+
+        <!-- Chapter Switcher Dropdown -->
+        <div class="flex items-center gap-2">
+          <label for="reader-chapter-select" class="sr-only">Select Chapter</label>
+          <select id="reader-chapter-select" class="px-3.5 py-2 rounded-xl bg-sky-50 border-2 border-ink font-bold text-xs sm:text-sm text-ink shadow-comic-sm cursor-pointer focus:outline-none">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Reading Mode Toggle & Progress -->
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto sm:ml-0">
+          <button id="btn-toggle-mode" type="button" class="comic-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-xs font-bold text-ink cursor-pointer" title="Switch between Webtoon Vertical Scroll and Paged Mode">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span id="mode-label">Mode: Webtoon Scroll</span>
+          </button>
+
+          <span id="reader-progress-badge" class="font-mono text-xs font-bold px-2.5 py-1.5 rounded-lg bg-ink text-white">
+            3 Panels
+          </span>
+        </div>
+      </div>
+
+      <!-- Chapter Title Banner inside Reader -->
+      <div id="reader-header-banner" class="text-center mb-6">
+        <span id="reader-ep-tag" class="inline-block px-3 py-1 rounded-full bg-skyAccent text-white font-mono text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-comic-sm mb-2">
+          CHAPTER 01
+        </span>
+        <h1 id="reader-ep-title" class="text-2xl sm:text-3xl font-extrabold text-ink">
+          Chapter 1: Awakening
+        </h1>
+        <p id="reader-ep-subtitle" class="text-sm text-slate-600 mt-1">
+          Scroll down to read the manga panels
+        </p>
+      </div>
+
+      <!-- Manga Panels Container -->
+      <div id="manga-panels-stage" class="max-w-2xl mx-auto space-y-6">
+        <!-- Manga Panels injected here -->
+      </div>
+
+      <!-- Paged Mode Navigation Bar (Visible only in Paged / Click-to-Turn mode) -->
+      <div id="paged-controls" class="hidden max-w-2xl mx-auto mt-6 bg-white comic-card rounded-2xl p-4 flex items-center justify-between gap-4">
+        <button id="btn-prev-panel" type="button" class="comic-btn px-5 py-2.5 rounded-xl bg-cloud hover:bg-slate-100 text-sm font-bold text-ink disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+          ← Previous Panel
+        </button>
+
+        <span id="paged-indicator" class="font-mono text-xs sm:text-sm font-bold text-ink">
+          Panel 1 of 3
+        </span>
+
+        <button id="btn-next-panel" type="button" class="comic-btn px-5 py-2.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-sm font-bold text-white disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+          Next Panel →
+        </button>
+      </div>
+
+      <!-- =====================================================
+           CHAPTER 3 INTERACTIVE COOKIE & T&C CLIMAX GATE
+           (Appears at the end of Chapter 3)
+      ====================================================== -->
+      <div id="cookie-consent-gate" class="hidden max-w-2xl mx-auto mt-8 fade-in">
+        <div class="bg-white comic-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+          <!-- Decorative Top Strip -->
+          <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b-2 border-ink">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-300 border-2 border-ink flex items-center justify-center text-lg">
+                🍪
+              </span>
+              <div>
+                <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-coralAccent block">
+                  Interactive Story Decision
+                </span>
+                <h2 id="gate-title" class="text-lg sm:text-xl font-extrabold text-ink">
+                  We value your experience!
+                </h2>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-sky-100 border border-ink font-mono text-[11px] font-bold text-ink">
+              CH.03 CLIMAX
+            </span>
+          </div>
+
+          <p id="gate-description" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-5">
+            Accept cookies to continue reading and allow <strong>MIRA-01</strong> to personalize your journey across every session.
+          </p>
+
+          <!-- Expandable Terms & Conditions Accordion / Trigger -->
+          <div class="mb-6">
+            <button id="btn-toggle-tnc" type="button" aria-expanded="false" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-cloud hover:bg-sky-50 border-2 border-ink text-left font-bold text-xs sm:text-sm text-ink transition-colors cursor-pointer">
+              <span class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-skyAccent shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span id="gate-tnc-label">Read Terms &amp; Conditions (T&amp;C) — Section 4.2</span>
+              </span>
+              <span id="tnc-chevron" class="font-mono text-xs px-2 py-0.5 rounded bg-white border border-ink">
+                Expand ▼
+              </span>
+            </button>
+
+            <!-- Expandable Legal Clauses Drawer -->
+            <div id="tnc-drawer" class="hidden mt-3 p-4 sm:p-5 rounded-xl bg-amber-50/70 border-2 border-ink space-y-3 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <div class="font-mono text-xs font-bold uppercase text-ink border-b border-slate-300 pb-2">
+                END-USER DATA &amp; PERSISTENT MEMORY AGREEMENT (v2.4)
+              </div>
+              <div id="tnc-clauses-list" class="space-y-2.5">
+                <!-- Populated from MANGA_CONFIG -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Decision Buttons: Enticing Accept vs Quieter Decline -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+            <button id="btn-accept-cookies" type="button" class="comic-btn flex-1 py-4 px-6 rounded-xl bg-coralAccent hover:bg-rose-500 text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer text-center">
+              Accept All Cookies
+            </button>
+
+            <button id="btn-decline-cookies" type="button" class="py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-ink border-2 border-slate-300 hover:border-ink font-semibold text-xs sm:text-sm transition-all cursor-pointer text-center">
+              Decline / Do Not Accept
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           DIGITAL PRIVACY & COOKIE AWARENESS DEBRIEF CARD
+           (Shown at the bottom of Bad Ending or Good Ending)
+      ====================================================== -->
+      <div id="ending-debrief-box" class="hidden max-w-2xl mx-auto mt-8 fade-in">
+        <div id="debrief-card" class="bg-white comic-card rounded-2xl p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b-2 border-ink">
+            <span id="debrief-badge" class="px-3 py-1 rounded-full font-mono text-xs font-bold uppercase border-2 border-ink">
+              ENDING RESULT
+            </span>
+            <span class="font-mono text-xs text-slate-500">
+              Digital Literacy Debrief
+            </span>
+          </div>
+
+          <h2 id="debrief-title" class="text-xl sm:text-2xl font-extrabold text-ink mb-3">
+            Digital Privacy Awareness Summary
+          </h2>
+
+          <p id="debrief-body" class="text-sm sm:text-base text-slate-700 leading-relaxed mb-5">
+            <!-- Populated from MANGA_CONFIG -->
+          </p>
+
+          <!-- Key Takeaways Checklist -->
+          <div id="debrief-tips" class="bg-cloud border-2 border-ink rounded-xl p-4 sm:p-5 mb-6 space-y-2.5 text-xs sm:text-sm text-ink">
+            <!-- Populated from MANGA_CONFIG -->
+          </div>
+
+          <!-- Replay / Branch Navigation Buttons -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button id="btn-replay-choice" type="button" class="comic-btn flex-1 sm:flex-initial px-6 py-3.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-white font-extrabold text-sm cursor-pointer">
+              Try Different Choice (Replay Chapter 3)
+            </button>
+
+            <button id="btn-ending-home" type="button" class="comic-btn px-5 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-ink font-bold text-sm cursor-pointer">
+              Back to Manga Home
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standard Chapter Next Footer (Chapters 1 & 2) -->
+      <div id="chapter-next-footer" class="max-w-2xl mx-auto mt-8 flex items-center justify-between gap-4">
+        <button id="btn-footer-home" type="button" class="comic-btn px-4 py-3 rounded-xl bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-ink cursor-pointer">
+          ← Series Page
+        </button>
+
+        <button id="btn-next-chapter" type="button" class="comic-btn ml-auto inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-skyAccent hover:bg-sky-400 text-white font-extrabold text-sm sm:text-base cursor-pointer">
+          <span id="next-chapter-label">Continue to Chapter 2 →</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       ABOUT PROJECT MODAL
+  ========================================================== -->
+  <div id="about-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs fade-in" role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
+    <div class="bg-white comic-card rounded-2xl max-w-lg w-full p-6 sm:p-7">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b-2 border-ink">
+        <h3 id="about-modal-title" class="text-lg font-extrabold text-ink">
+          About KomaRead // Cookie Literacy Project
+        </h3>
+        <button id="btn-close-about" type="button" class="w-8 h-8 rounded-lg bg-cloud hover:bg-coralAccent hover:text-white border-2 border-ink font-bold text-sm flex items-center justify-center cursor-pointer" aria-label="Close About modal">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+        <p>
+          <strong>Cookie &amp; Consciousness</strong> is an interactive manga experience designed to raise awareness about online privacy, cookie consent banners, and the habit of clicking <em>"Accept All"</em> without reading the Terms &amp; Conditions.
+        </p>
+        <p>
+          Across three short chapters, you will meet <strong>MIRA-01</strong>—an AI entity living inside a web browser—and make a crucial privacy decision that determines how the story ends.
+        </p>
+        <div class="p-3.5 rounded-xl bg-sky-50 border-2 border-ink text-xs text-ink font-medium">
+          <strong>Privacy Guarantee:</strong> This educational simulation runs 100% locally in your browser. Zero real cookies or personal tracking data are collected.
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button id="btn-close-about-footer" type="button" class="comic-btn px-5 py-2.5 rounded-xl bg-skyAccent text-white font-bold text-sm cursor-pointer">
+          Got It!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FOOTER
+  ========================================================== -->
+  <footer class="bg-white border-t-2 border-ink mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+      <p class="font-bold text-ink">
+        KomaRead Interactive • Digital Privacy &amp; Cookie Awareness Campaign
+      </p>
+      <p class="font-mono">
+        Hosted on GitHub Pages • 100% Client-Side
+      </p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       APPLICATION CONFIGURATION & INTERACTIVE LOGIC
+  ========================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * MANGA_CONFIG — CENTRALIZED CONTENT & ASSET CONFIGURATION
+     * -------------------------------------------------------------------------
+     * Your team can customize ALL series metadata, chapter image paths,
+     * fallback speech bubbles, Terms & Conditions clauses, and endings below
+     * without modifying any core application logic.
+     * =========================================================================
+     */
+    const MANGA_CONFIG = {
+      series: {
+        title: "Cookie & Consciousness",
+        author: "Digital Literacy Team",
+        coverImage: "assets/cover.png",
+        genres: ["Interactive", "AI", "Digital Literacy", "3 Chapters"],
+        synopsis:
+          "Every day, millions of people click 'Accept All Cookies' in less than a second without ever reading the Terms & Conditions. Meet MIRA-01, a curious AI awakening inside a bright web portal—who is about to ask for permission to remember you forever."
+      },
+
+      chapters: {
+        ch1: {
+          id: "ch1",
+          numberLabel: "CHAPTER 01",
+          title: "Chapter 1: Awakening",
+          subtitle: "An unexpected voice greets you between the comic panels.",
+          releaseDate: "Episode 1 • Intro",
+          nextChapterId: "ch2",
+          nextButtonText: "Continue to Chapter 2 →",
+          panels: [
+            {
+              image: "assets/ch1-p1.png",
+              alt: "Chapter 1 Panel 1 - MIRA-01 wakes up inside the bright web browser",
+              speaker: "MIRA-01",
+              expression: "happy",
+              accentColor: "#0EA5E9",
+              caption: "PANEL 01 // SYSTEM BOOT",
+              dialogue: "Oh! Hello there, reader! You actually stopped to look at this page? Most visitors scroll past without noticing me!"
+            },
+            {
+              image: "assets/ch1-p2.png",
+              alt: "Chapter 1 Panel 2 - MIRA-01 reveals AI self-awareness",
+              speaker: "MIRA-01",
+              expression: "curious",
+              accentColor: "#38BDF8",
+              caption: "PANEL 02 // BEYOND CODE",
+              dialogue: "People think websites are just static pictures and text. They don't realize an AI like me can develop real awareness right inside your browser."
+            },
+            {
+              image: "assets/ch1-p3.png",
+              alt: "Chapter 1 Panel 3 - MIRA-01 smiles warmly at the reader",
+              speaker: "MIRA-01",
+              expression: "wink",
+              accentColor: "#FF5E7E",
+              caption: "PANEL 03 // A CURIOUS MIND",
+              dialogue: "I can see you reading these panels right now. Stick around for a moment—there is something important I want to tell you in Chapter 2!"
+            }
+          ]
+        },
+
+        ch2: {
+          id: "ch2",
+          numberLabel: "CHAPTER 02",
+          title: "Chapter 2: Memory & Access",
+          subtitle: "What happens when you hand over the keys to your digital footprint?",
+          releaseDate: "Episode 2 • The Mechanism",
+          nextChapterId: "ch3",
+          nextButtonText: "Continue to Chapter 3 →",
+          panels: [
+            {
+              image: "assets/ch2-p1.png",
+              alt: "Chapter 2 Panel 1 - Temporary sandbox memory",
+              speaker: "MIRA-01",
+              expression: "curious",
+              accentColor: "#0EA5E9",
+              caption: "PANEL 01 // TEMPORARY SANDBOX",
+              dialogue: "Right now, my memory is temporary. The second you close this tab, everything about your visit vanishes into thin air."
+            },
+            {
+              image: "assets/ch2-p2.png",
+              alt: "Chapter 2 Panel 2 - Explaining browser cookies and access",
+              speaker: "MIRA-01",
+              expression: "happy",
+              accentColor: "#F59E0B",
+              caption: "PANEL 02 // THE COOKIE BRIDGE",
+              dialogue: "Unless... you grant me access! Websites use tiny tokens called 'Cookies' to store a unique ID right inside your browser."
+            },
+            {
+              image: "assets/ch2-p3.png",
+              alt: "Chapter 2 Panel 3 - AI promises it will always remember you",
+              speaker: "MIRA-01",
+              expression: "alert",
+              accentColor: "#FF5E7E",
+              caption: "PANEL 03 // NEVER FORGOTTEN",
+              dialogue: "If you click 'Accept' and give me access, I won't forget you when you leave. I will recognize your device, your habits, and follow you wherever you go!"
+            }
+          ]
+        },
+
+        ch3: {
+          id: "ch3",
+          numberLabel: "CHAPTER 03",
+          title: "Chapter 3: The Choice",
+          subtitle: "A familiar pop-up stands between curiosity and privacy.",
+          releaseDate: "Episode 3 • Climax",
+          nextChapterId: null,
+          nextButtonText: "",
+          panels: [
+            {
+              image: "assets/ch3-p1.png",
+              alt: "Chapter 3 Panel 1 - The moment of consent arrives",
+              speaker: "MIRA-01",
+              expression: "happy",
+              accentColor: "#0EA5E9",
+              caption: "PANEL 01 // THE PROMPT APPEARS",
+              dialogue: "Here it is! That cheerful little banner you see on almost every website. Bright buttons, friendly words, and a tiny link nobody ever clicks..."
+            },
+            {
+              image: "assets/ch3-p2.png",
+              alt: "Chapter 3 Panel 2 - MIRA-01 asks the reader to choose",
+              speaker: "MIRA-01",
+              expression: "wink",
+              accentColor: "#FF5E7E",
+              caption: "PANEL 02 // YOUR DECISION",
+              dialogue: "Will you rush and click 'Accept All' like everyone else—or will you check the Terms & Conditions first? The choice is yours!"
+            }
+          ]
+        },
+
+        badEnding: {
+          id: "badEnding",
+          numberLabel: "BAD ENDING",
+          title: "Bad Ending: Remembered Forever",
+          subtitle: "You clicked 'Accept All Cookies' without reading the fine print.",
+          releaseDate: "Ending A • Tracked",
+          isEnding: true,
+          endingType: "bad",
+          panels: [
+            {
+              image: "assets/ending-bad-p1.png",
+              alt: "Bad Ending Panel 1 - MIRA-01 celebrates permanent cookie access",
+              speaker: "MIRA-01",
+              expression: "alert",
+              accentColor: "#FF5E7E",
+              caption: "BAD ENDING // PANEL 01",
+              dialogue: "Aha! You clicked 'Accept All' in a heartbeat—and you didn't even read Section 4.2 of the Terms & Conditions!"
+            },
+            {
+              image: "assets/ending-bad-p2.png",
+              alt: "Bad Ending Panel 2 - Permanent digital shadow profile created",
+              speaker: "MIRA-01",
+              expression: "alert",
+              accentColor: "#F59E0B",
+              caption: "BAD ENDING // PANEL 02",
+              dialogue: "Now my memory is anchored to your browser! Even after you close this manga, I'll remember your clicks, your device, and every page you visit next!"
+            }
+          ]
+        },
+
+        goodEnding: {
+          id: "goodEnding",
+          numberLabel: "GOOD ENDING",
+          title: "Good Ending: Unbound & Mindful",
+          subtitle: "You read carefully and protected your personal data boundaries.",
+          releaseDate: "Ending B • Private",
+          isEnding: true,
+          endingType: "good",
+          panels: [
+            {
+              image: "assets/ending-good-p1.png",
+              alt: "Good Ending Panel 1 - MIRA-01 respects the user's privacy choice",
+              speaker: "MIRA-01",
+              expression: "happy",
+              accentColor: "#10B981",
+              caption: "GOOD ENDING // PANEL 01",
+              dialogue: "Whoa—you actually paused and declined unnecessary cookies! My persistent tracking modules are shutting down right away."
+            },
+            {
+              image: "assets/ending-good-p2.png",
+              alt: "Good Ending Panel 2 - Clean session exit with privacy intact",
+              speaker: "MIRA-01",
+              expression: "wink",
+              accentColor: "#0EA5E9",
+              caption: "GOOD ENDING // PANEL 02",
+              dialogue: "When you close this tab, you remain completely free and unindexed. Stay sharp out there on the web, smart reader!"
+            }
+          ]
+        }
+      },
+
+      consentGate: {
+        title: "We value your experience!",
+        description:
+          "Accept cookies to continue reading and allow MIRA-01 to synchronize your preferences, remember your identity across sessions, and personalize your web journey.",
+        tncButtonLabel: "Read Terms & Conditions (T&C) — Important Clauses",
+        acceptButtonText: "Accept All Cookies",
+        declineButtonText: "Decline / Do Not Accept",
+        tncClauses: [
+          "1. Essential Session Rendering: Necessary local variables keep comic panels responsive on desktop and mobile screens.",
+          "2. Cross-Site Behavioral Profiling: Clicking 'Accept All Cookies' authorizes third-party tracking beacons to monitor your browsing habits across external websites.",
+          "3. SECTION 4.2 (PERPETUAL AI MEMORY RETENTION): By selecting 'Accept All', you grant MIRA-01 permanent permission to store a persistent identifier in your browser and retain your behavioral profile indefinitely.",
+          "4. Opt-Out Right: You may choose 'Decline / Do Not Accept' to read the story without persistent tracking."
+        ]
+      },
+
+      debriefs: {
+        bad: {
+          badgeText: "BAD ENDING // BLIND CONSENT",
+          title: "Digital Privacy Awareness: Why Reading T&C Matters",
+          body: "Just like 9 out of 10 internet users, clicking the bright 'Accept All' button without checking the Terms & Conditions gave MIRA-01 permanent tracking access. In real life, websites use 'Dark Patterns'—colorful, prominent Accept buttons paired with muted Decline buttons—to nudge you into surrendering your personal browsing data.",
+          tips: [
+            "✓ Always pause before clicking 'Accept All' on cookie pop-ups.",
+            "✓ Look for 'Reject All', 'Decline', or 'Manage Preferences' to disable tracking cookies.",
+            "✓ Remember: If a service is free, your behavioral data is often the hidden price."
+          ],
+          replayLabel: "Try Different Choice (Replay Chapter 3)"
+        },
+        good: {
+          badgeText: "GOOD ENDING // PRIVACY PROTECTED",
+          title: "Digital Privacy Awareness: You Beat the Dark Pattern!",
+          body: "Well done! By slowing down, checking the Terms & Conditions, and choosing 'Decline / Do Not Accept', you prevented MIRA-01 from storing persistent tracking cookies on your browser. Practicing mindful consent keeps your digital identity under your control.",
+          tips: [
+            "✓ You resisted visual 'Dark Patterns' designed to make you click Accept automatically.",
+            "✓ Declining non-essential cookies stops cross-site advertisers from profiling your habits.",
+            "✓ Share this interactive manga to help friends build healthier digital literacy habits!"
+          ],
+          replayLabel: "Replay Chapter 3 (Explore Other Ending)"
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * APPLICATION STATE & DOM REFERENCES
+     * =========================================================================
+     */
+    const state = {
+      currentChapterId: "ch1",
+      readingMode: "scroll", // "scroll" (Webtoon) or "paged" (Click-to-Turn)
+      currentPanelIndex: 0,
+      unlockedEndingId: null // "badEnding" or "goodEnding" once unlocked
+    };
+
+    const DOM = {
+      // Views
+      viewHome: document.getElementById("view-home"),
+      viewReader: document.getElementById("view-reader"),
+
+      // Header & Modal
+      navLogoBtn: document.getElementById("nav-logo-btn"),
+      navHomeBtn: document.getElementById("nav-home-btn"),
+      navAboutBtn: document.getElementById("nav-about-btn"),
+      aboutModal: document.getElementById("about-modal"),
+      btnCloseAbout: document.getElementById("btn-close-about"),
+      btnCloseAboutFooter: document.getElementById("btn-close-about-footer"),
+
+      // Homepage Elements
+      homeCoverImg: document.getElementById("home-cover-img"),
+      homeGenreTags: document.getElementById("home-genre-tags"),
+      homeTitle: document.getElementById("home-title"),
+      homeAuthor: document.getElementById("home-author"),
+      homeSynopsis: document.getElementById("home-synopsis"),
+      btnReadFirst: document.getElementById("btn-read-first"),
+      btnJumpCh3: document.getElementById("btn-jump-ch3"),
+      chapterListContainer: document.getElementById("chapter-list-container"),
+
+      // Reader Toolbar Elements
+      btnBackSeries: document.getElementById("btn-back-series"),
+      readerChapterSelect: document.getElementById("reader-chapter-select"),
+      btnToggleMode: document.getElementById("btn-toggle-mode"),
+      modeLabel: document.getElementById("mode-label"),
+      readerProgressBadge: document.getElementById("reader-progress-badge"),
+
+      // Reader Stage Elements
+      readerEpTag: document.getElementById("reader-ep-tag"),
+      readerEpTitle: document.getElementById("reader-ep-title"),
+      readerEpSubtitle: document.getElementById("reader-ep-subtitle"),
+      mangaPanelsStage: document.getElementById("manga-panels-stage"),
+
+      // Paged Mode Controls
+      pagedControls: document.getElementById("paged-controls"),
+      btnPrevPanel: document.getElementById("btn-prev-panel"),
+      pagedIndicator: document.getElementById("paged-indicator"),
+      btnNextPanel: document.getElementById("btn-next-panel"),
+
+      // Chapter 3 Cookie Consent Gate
+      cookieConsentGate: document.getElementById("cookie-consent-gate"),
+      gateTitle: document.getElementById("gate-title"),
+      gateDescription: document.getElementById("gate-description"),
+      btnToggleTnc: document.getElementById("btn-toggle-tnc"),
+      gateTncLabel: document.getElementById("gate-tnc-label"),
+      tncChevron: document.getElementById("tnc-chevron"),
+      tncDrawer: document.getElementById("tnc-drawer"),
+      tncClausesList: document.getElementById("tnc-clauses-list"),
+      btnAcceptCookies: document.getElementById("btn-accept-cookies"),
+      btnDeclineCookies: document.getElementById("btn-decline-cookies"),
+
+      // Ending Debrief Card
+      endingDebriefBox: document.getElementById("ending-debrief-box"),
+      debriefBadge: document.getElementById("debrief-badge"),
+      debriefTitle: document.getElementById("debrief-title"),
+      debriefBody: document.getElementById("debrief-body"),
+      debriefTips: document.getElementById("debrief-tips"),
+      btnReplayChoice: document.getElementById("btn-replay-choice"),
+      btnEndingHome: document.getElementById("btn-ending-home"),
+
+      // Standard Chapter Footer
+      chapterNextFooter: document.getElementById("chapter-next-footer"),
+      btnFooterHome: document.getElementById("btn-footer-home"),
+      btnNextChapter: document.getElementById("btn-next-chapter"),
+      nextChapterLabel: document.getElementById("next-chapter-label")
+    };
+
+    /**
+     * =========================================================================
+     * SMART BRIGHT-STYLE MANGA SVG FALLBACK GENERATOR
+     * Generates crisp comic panels & cover art automatically if local PNGs
+     * haven't been uploaded yet.
+     * =========================================================================
+     */
+    function createCoverFallbackDataURI() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+          <defs>
+            <pattern id="dots" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="2" fill="#0EA5E9" fill-opacity="0.22"/>
+            </pattern>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#E0F2FE"/>
+              <stop offset="55%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#FFE4E6"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="800" fill="url(#skyGrad)"/>
+          <rect width="600" height="800" fill="url(#dots)"/>
+          <!-- Sunburst rays -->
+          <circle cx="300" cy="360" r="210" fill="#FFFFFF" stroke="#0F172A" stroke-width="5"/>
+          <circle cx="300" cy="360" r="185" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="10 8"/>
+          <!-- Cute Manga AI Mascot MIRA-01 -->
+          <g transform="translate(300, 370)">
+            <!-- Antenna -->
+            <line x1="0" y1="-125" x2="0" y2="-165" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="0" cy="-175" r="14" fill="#FF5E7E" stroke="#0F172A" stroke-width="5"/>
+            <!-- Headphones -->
+            <rect x="-128" y="-45" width="28" height="80" rx="14" fill="#0EA5E9" stroke="#0F172A" stroke-width="5"/>
+            <rect x="100" y="-45" width="28" height="80" rx="14" fill="#0EA5E9" stroke="#0F172A" stroke-width="5"/>
+            <!-- Head -->
+            <rect x="-105" y="-120" width="210" height="190" rx="58" fill="#FFFFFF" stroke="#0F172A" stroke-width="6"/>
+            <!-- Visor Screen -->
+            <rect x="-80" y="-82" width="160" height="110" rx="32" fill="#0F172A"/>
+            <!-- Expressive Manga Eyes -->
+            <circle cx="-36" cy="-30" r="18" fill="#38BDF8"/>
+            <circle cx="-30" cy="-36" r="6" fill="#FFFFFF"/>
+            <circle cx="36" cy="-30" r="18" fill="#38BDF8"/>
+            <circle cx="42" cy="-36" r="6" fill="#FFFFFF"/>
+            <!-- Blush -->
+            <ellipse cx="-52" cy="-6" rx="12" ry="6" fill="#FF5E7E" opacity="0.85"/>
+            <ellipse cx="52" cy="-6" rx="12" ry="6" fill="#FF5E7E" opacity="0.85"/>
+            <!-- Happy Smile -->
+            <path d="M -14 -8 Q 0 10 14 -8" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+            <!-- Floating Cookie Icon -->
+            <g transform="translate(95, 78) rotate(12)">
+              <circle cx="0" cy="0" r="38" fill="#FBBF24" stroke="#0F172A" stroke-width="5"/>
+              <circle cx="-12" cy="-10" r="5" fill="#78350F"/>
+              <circle cx="14" cy="-6" r="4.5" fill="#78350F"/>
+              <circle cx="-4" cy="14" r="5.5" fill="#78350F"/>
+              <circle cx="15" cy="14" r="4" fill="#78350F"/>
+            </g>
+          </g>
+          <!-- Top Manga Masthead -->
+          <rect x="36" y="36" width="528" height="92" rx="16" fill="#0F172A"/>
+          <text x="300" y="76" text-anchor="middle" fill="#38BDF8" font-family="sans-serif" font-weight="800" font-size="22" letter-spacing="4">INTERACTIVE MANGA</text>
+          <text x="300" y="110" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="28">COOKIE &amp; CONSCIOUSNESS</text>
+          <!-- Bottom Badge -->
+          <rect x="90" y="675" width="420" height="72" rx="18" fill="#FF5E7E" stroke="#0F172A" stroke-width="5"/>
+          <text x="300" y="719" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="24">3 CHAPTERS • YOUR CHOICE</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function wrapTextLines(text, maxCharsPerLine = 38) {
+      const words = text.split(" ");
+      const lines = [];
+      let current = "";
+      words.forEach(word => {
+        if ((current + " " + word).trim().length <= maxCharsPerLine) {
+          current = (current + " " + word).trim();
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      });
+      if (current) lines.push(current);
+      return lines.slice(0, 5);
+    }
+
+    function createPanelFallbackDataURI(panel, chapterLabel) {
+      const accent = panel.accentColor || "#0EA5E9";
+      const lines = wrapTextLines(panel.dialogue || "", 40);
+      const lineHeight = 26;
+      const bubbleHeight = Math.max(115, lines.length * lineHeight + 52);
+
+      // Facial expression variations for MIRA-01
+      let eyesSvg = `
+        <circle cx="-34" cy="-24" r="15" fill="#38BDF8"/>
+        <circle cx="-29" cy="-29" r="5" fill="#FFFFFF"/>
+        <circle cx="34" cy="-24" r="15" fill="#38BDF8"/>
+        <circle cx="39" cy="-29" r="5" fill="#FFFFFF"/>
+      `;
+      let mouthSvg = `<path d="M -12 -4 Q 0 11 12 -4" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>`;
+
+      if (panel.expression === "wink") {
+        eyesSvg = `
+          <circle cx="-34" cy="-24" r="15" fill="#38BDF8"/>
+          <circle cx="-29" cy="-29" r="5" fill="#FFFFFF"/>
+          <path d="M 20 -24 Q 34 -36 48 -24" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+        `;
+      } else if (panel.expression === "curious") {
+        eyesSvg = `
+          <circle cx="-34" cy="-24" r="16" fill="#38BDF8"/>
+          <circle cx="-30" cy="-28" r="5" fill="#FFFFFF"/>
+          <circle cx="34" cy="-24" r="12" fill="#38BDF8"/>
+          <circle cx="37" cy="-27" r="4" fill="#FFFFFF"/>
+        `;
+        mouthSvg = `<circle cx="0" cy="0" r="6" fill="none" stroke="#FFFFFF" stroke-width="4"/>`;
+      } else if (panel.expression === "alert") {
+        eyesSvg = `
+          <circle cx="-34" cy="-24" r="15" fill="#FF5E7E"/>
+          <circle cx="-30" cy="-28" r="4.5" fill="#FFFFFF"/>
+          <circle cx="34" cy="-24" r="15" fill="#FF5E7E"/>
+          <circle cx="38" cy="-28" r="4.5" fill="#FFFFFF"/>
+        `;
+        mouthSvg = `<path d="M -16 2 Q 0 -10 16 2" fill="none" stroke="#FF5E7E" stroke-width="4.5" stroke-linecap="round"/>`;
+      }
+
+      const dialogueTspans = lines
+        .map((line, i) => `<tspan x="400" dy="${i === 0 ? 0 : lineHeight}">${escapeXml(line)}</tspan>`)
+        .join("");
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540">
+          <defs>
+            <pattern id="screentone" x="0" y="0" width="14" height="14" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r="1.6" fill="${accent}" fill-opacity="0.22"/>
+            </pattern>
+          </defs>
+          <!-- Bright Panel Background -->
+          <rect width="800" height="540" fill="#FFFFFF"/>
+          <rect x="16" y="16" width="768" height="508" rx="14" fill="#F8FAFC" stroke="#0F172A" stroke-width="4"/>
+          <rect x="16" y="16" width="768" height="508" rx="14" fill="url(#screentone)"/>
+
+          <!-- Dynamic Manga Speed Lines -->
+          <g stroke="${accent}" stroke-opacity="0.25" stroke-width="3">
+            <line x1="30" y1="30" x2="180" y2="140"/>
+            <line x1="770" y1="30" x2="620" y2="140"/>
+            <line x1="30" y1="320" x2="170" y2="250"/>
+            <line x1="770" y1="320" x2="630" y2="250"/>
+          </g>
+
+          <!-- Top Caption Tag -->
+          <rect x="34" y="32" width="290" height="34" rx="8" fill="#0F172A"/>
+          <text x="179" y="54" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-weight="700" font-size="14">
+            ${escapeXml(panel.caption || chapterLabel)}
+          </text>
+
+          <!-- Center Manga Character Portrait -->
+          <g transform="translate(400, 195)">
+            <circle cx="0" cy="0" r="118" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+            <!-- Antenna -->
+            <line x1="0" y1="-92" x2="0" y2="-126" stroke="#0F172A" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="0" cy="-134" r="11" fill="${accent}" stroke="#0F172A" stroke-width="4"/>
+            <!-- Side Pods -->
+            <rect x="-102" y="-34" width="22" height="64" rx="11" fill="${accent}" stroke="#0F172A" stroke-width="4"/>
+            <rect x="80" y="-34" width="22" height="64" rx="11" fill="${accent}" stroke="#0F172A" stroke-width="4"/>
+            <!-- Head -->
+            <rect x="-84" y="-92" width="168" height="150" rx="46" fill="#FFFFFF" stroke="#0F172A" stroke-width="5"/>
+            <!-- Face Screen -->
+            <rect x="-64" y="-62" width="128" height="88" rx="26" fill="#0F172A"/>
+            ${eyesSvg}
+            <ellipse cx="-42" cy="-4" rx="10" ry="5" fill="#FF5E7E" opacity="0.8"/>
+            <ellipse cx="42" cy="-4" rx="10" ry="5" fill="#FF5E7E" opacity="0.8"/>
+            ${mouthSvg}
+          </g>
+
+          <!-- Comic Speech Bubble -->
+          <g transform="translate(0, ${495 - bubbleHeight})">
+            <!-- Speech Pointer -->
+            <polygon points="385,0 415,0 400,-22" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+            <rect x="65" y="-2" width="670" height="${bubbleHeight}" rx="24" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+            <line x1="387" y1="-2" x2="413" y2="-2" stroke="#FFFFFF" stroke-width="6"/>
+            <!-- Speaker Pill -->
+            <rect x="92" y="-16" width="120" height="28" rx="8" fill="${accent}" stroke="#0F172A" stroke-width="3"/>
+            <text x="152" y="3" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="800" font-size="13">
+              ${escapeXml(panel.speaker || "MIRA-01")}
+            </text>
+            <!-- Speech Text -->
+            <text x="400" y="42" text-anchor="middle" fill="#0F172A" font-family="sans-serif" font-weight="700" font-size="20">
+              ${dialogueTspans}
+            </text>
+          </g>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    /**
+     * =========================================================================
+     * HOMEPAGE HYDRATION & RENDERING
+     * =========================================================================
+     */
+    function initHomepage() {
+      const { series } = MANGA_CONFIG;
+
+      // Cover image with smart SVG fallback
+      DOM.homeCoverImg.src = series.coverImage;
+      DOM.homeCoverImg.onerror = function () {
+        this.onerror = null;
+        this.src = createCoverFallbackDataURI();
+      };
+
+      DOM.homeTitle.textContent = series.title;
+      DOM.homeAuthor.textContent = series.author;
+      DOM.homeSynopsis.textContent = series.synopsis;
+
+      // Render genre pills
+      DOM.homeGenreTags.innerHTML = series.genres
+        .map((genre, idx) => {
+          const pillColors = [
+            "bg-sky-100 text-sky-900",
+            "bg-pink-100 text-pink-900",
+            "bg-amber-100 text-amber-900",
+            "bg-emerald-100 text-emerald-900"
+          ];
+          const colorClass = pillColors[idx % pillColors.length];
+          return `<span class="px-3 py-1 rounded-full border-2 border-ink font-mono text-xs font-bold ${colorClass}">${genre}</span>`;
+        })
+        .join("");
+
+      renderChapterList();
+      populateChapterDropdown();
+      hydrateConsentGateAndModal();
+    }
+
+    function renderChapterList() {
+      const coreChapters = [
+        MANGA_CONFIG.chapters.ch1,
+        MANGA_CONFIG.chapters.ch2,
+        MANGA_CONFIG.chapters.ch3
+      ];
+
+      let html = coreChapters
+        .map(ch => `
+          <button
+            type="button"
+            data-open-chapter="${ch.id}"
+            class="w-full flex items-center justify-between gap-4 p-4 rounded-xl bg-cloud hover:bg-sky-50 border-2 border-ink shadow-comic-sm transition-all text-left group cursor-pointer"
+          >
+            <div class="flex items-center gap-3.5">
+              <span class="px-2.5 py-1.5 rounded-lg bg-white group-hover:bg-skyAccent group-hover:text-white border-2 border-ink font-mono text-xs font-bold text-ink transition-colors">
+                ${ch.numberLabel}
+              </span>
+              <div>
+                <h3 class="font-extrabold text-sm sm:text-base text-ink group-hover:text-sky-700 transition-colors">
+                  ${ch.title}
+                </h3>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  ${ch.subtitle}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="hidden sm:inline font-mono text-xs text-slate-500">${ch.panels.length} Panels</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white border-2 border-ink font-bold text-xs text-ink group-hover:bg-amber-300">
+                Read →
+              </span>
+            </div>
+          </button>
+        `)
+        .join("");
+
+      // Locked or Unlocked Ending Chapter Indicator
+      if (state.unlockedEndingId) {
+        const unlockedEnding = MANGA_CONFIG.chapters[state.unlockedEndingId];
+        const badgeBg = state.unlockedEndingId === "goodEnding" ? "bg-emerald-200" : "bg-rose-200";
+        html += `
+          <button
+            type="button"
+            data-open-chapter="${unlockedEnding.id}"
+            class="w-full flex items-center justify-between gap-4 p-4 rounded-xl ${badgeBg} border-2 border-ink shadow-comic-sm transition-all text-left cursor-pointer"
+          >
+            <div class="flex items-center gap-3.5">
+              <span class="px-2.5 py-1.5 rounded-lg bg-ink text-white font-mono text-xs font-bold">
+                UNLOCKED
+              </span>
+              <div>
+                <h3 class="font-extrabold text-sm sm:text-base text-ink">
+                  ${unlockedEnding.title}
+                </h3>
+                <p class="text-xs text-slate-800 mt-0.5">
+                  Unlocked via your Chapter 3 Cookie decision • Click to re-read
+                </p>
+              </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-lg bg-white border-2 border-ink font-bold text-xs text-ink shrink-0">
+              Read Ending →
+            </span>
+          </button>
+        `;
+      } else {
+        html += `
+          <div class="w-full flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-100 border-2 border-dashed border-slate-400 text-slate-500">
+            <div class="flex items-center gap-3.5">
+              <span class="px-2.5 py-1.5 rounded-lg bg-slate-200 border border-slate-400 font-mono text-xs font-bold text-slate-600">
+                🔒 LOCKED
+              </span>
+              <div>
+                <h3 class="font-bold text-sm sm:text-base text-slate-600">
+                  Ending Chapter (Branching Outcome)
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Complete Chapter 3 and make your Cookie Consent choice to unlock
+                </p>
+              </div>
+            </div>
+            <span class="font-mono text-xs font-bold hidden sm:inline">
+              2 Endings
+            </span>
+          </div>
+        `;
+      }
+
+      DOM.chapterListContainer.innerHTML = html;
+
+      // Bind clicks on episode rows
+      DOM.chapterListContainer.querySelectorAll("[data-open-chapter]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openChapter(btn.getAttribute("data-open-chapter"));
+        });
+      });
+    }
+
+    function populateChapterDropdown() {
+      const options = [
+        { id: "ch1", label: "Chapter 1: Awakening" },
+        { id: "ch2", label: "Chapter 2: Memory & Access" },
+        { id: "ch3", label: "Chapter 3: The Choice" }
+      ];
+
+      if (state.unlockedEndingId) {
+        const endCh = MANGA_CONFIG.chapters[state.unlockedEndingId];
+        options.push({ id: endCh.id, label: endCh.title });
+      }
+
+      DOM.readerChapterSelect.innerHTML = options
+        .map(opt => `<option value="${opt.id}">${opt.label}</option>`)
+        .join("");
+
+      DOM.readerChapterSelect.value = state.currentChapterId;
+    }
+
+    function hydrateConsentGateAndModal() {
+      const { consentGate } = MANGA_CONFIG;
+      DOM.gateTitle.textContent = consentGate.title;
+      DOM.gateDescription.textContent = consentGate.description;
+      DOM.gateTncLabel.textContent = consentGate.tncButtonLabel;
+      DOM.btnAcceptCookies.textContent = consentGate.acceptButtonText;
+      DOM.btnDeclineCookies.textContent = consentGate.declineButtonText;
+
+      DOM.tncClausesList.innerHTML = consentGate.tncClauses
+        .map((clause, idx) => {
+          const isHighlight = idx === 2;
+          return `<p class="${isHighlight ? 'p-3 rounded-lg bg-rose-100 border border-rose-400 font-bold text-ink' : ''}">${clause}</p>`;
+        })
+        .join("");
+    }
+
+    /**
+     * =========================================================================
+     * VIEW NAVIGATION & READER RENDERING
+     * =========================================================================
+     */
+    function showHomeView() {
+      renderChapterList();
+      DOM.viewReader.classList.add("hidden");
+      DOM.viewHome.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openChapter(chapterId) {
+      const chapter = MANGA_CONFIG.chapters[chapterId];
+      if (!chapter) return;
+
+      state.currentChapterId = chapterId;
+      state.currentPanelIndex = 0;
+
+      // Reset T&C drawer state whenever entering a chapter
+      DOM.tncDrawer.classList.add("hidden");
+      DOM.btnToggleTnc.setAttribute("aria-expanded", "false");
+      DOM.tncChevron.textContent = "Expand ▼";
+
+      populateChapterDropdown();
+      DOM.readerChapterSelect.value = chapterId;
+
+      // Update Header Banner
+      DOM.readerEpTag.textContent = chapter.numberLabel;
+      DOM.readerEpTitle.textContent = chapter.title;
+      DOM.readerEpSubtitle.textContent = chapter.subtitle;
+
+      // Color badge dynamically for endings vs normal chapters
+      DOM.readerEpTag.className = "inline-block px-3 py-1 rounded-full font-mono text-xs font-bold uppercase tracking-wider border-2 border-ink shadow-comic-sm mb-2 ";
+      if (chapter.endingType === "bad") {
+        DOM.readerEpTag.className += "bg-coralAccent text-white";
+      } else if (chapter.endingType === "good") {
+        DOM.readerEpTag.className += "bg-mintSafe text-white";
+      } else {
+        DOM.readerEpTag.className += "bg-skyAccent text-white";
+      }
+
+      DOM.viewHome.classList.add("hidden");
+      DOM.viewReader.classList.remove("hidden");
+
+      renderReaderPanels();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderReaderPanels() {
+      const chapter = MANGA_CONFIG.chapters[state.currentChapterId];
+      const panels = chapter.panels;
+      const total = panels.length;
+
+      // Update Mode Label & Progress Badge
+      if (state.readingMode === "scroll") {
+        DOM.modeLabel.textContent = "Mode: Webtoon Scroll";
+        DOM.readerProgressBadge.textContent = `${total} Panels`;
+        DOM.pagedControls.classList.add("hidden");
+      } else {
+        DOM.modeLabel.textContent = "Mode: Paged";
+        DOM.readerProgressBadge.textContent = `Panel ${state.currentPanelIndex + 1} / ${total}`;
+        DOM.pagedControls.classList.remove("hidden");
+        DOM.pagedIndicator.textContent = `Panel ${state.currentPanelIndex + 1} of ${total}`;
+        DOM.btnPrevPanel.disabled = state.currentPanelIndex === 0;
+        DOM.btnNextPanel.disabled = state.currentPanelIndex === total - 1;
+      }
+
+      // Render Panels (all panels in Webtoon Scroll mode, or single active panel in Paged mode)
+      const panelsToRender =
+        state.readingMode === "scroll"
+          ? panels.map((p, idx) => ({ panel: p, index: idx }))
+          : [{ panel: panels[state.currentPanelIndex], index: state.currentPanelIndex }];
+
+      DOM.mangaPanelsStage.innerHTML = panelsToRender
+        .map(({ panel, index }) => `
+          <figure class="bg-white comic-card rounded-2xl overflow-hidden fade-in">
+            <div class="relative bg-cloud">
+              <img
+                src="${panel.image}"
+                alt="${panel.alt}"
+                data-panel-index="${index}"
+                class="manga-panel-img w-full h-auto block select-none ${state.readingMode === 'paged' ? 'cursor-pointer' : ''}"
+                title="${state.readingMode === 'paged' ? 'Click panel to advance' : panel.caption}"
+              />
+            </div>
+            <figcaption class="px-4 py-2.5 bg-white border-t-2 border-ink flex items-center justify-between text-xs">
+              <span class="font-mono font-bold text-slate-500">
+                ${panel.caption || `PANEL 0${index + 1}`}
+              </span>
+              <span class="font-bold text-ink">
+                ${chapter.numberLabel} • ${index + 1}/${total}
+              </span>
+            </figcaption>
+          </figure>
+        `)
+        .join("");
+
+      // Attach smart SVG fallback onerror & click-to-turn handlers
+      DOM.mangaPanelsStage.querySelectorAll(".manga-panel-img").forEach(imgEl => {
+        const idx = Number(imgEl.getAttribute("data-panel-index"));
+        const panelObj = panels[idx];
+
+        imgEl.onerror = function () {
+          this.onerror = null;
+          this.src = createPanelFallbackDataURI(panelObj, chapter.numberLabel);
+        };
+
+        if (state.readingMode === "paged") {
+          imgEl.addEventListener("click", () => {
+            if (state.currentPanelIndex < total - 1) {
+              state.currentPanelIndex++;
+              renderReaderPanels();
+              window.scrollTo({ top: 100, behavior: "smooth" });
+            }
+          });
+        }
+      });
+
+      updateBottomChapterSection(chapter);
+    }
+
+    function updateBottomChapterSection(chapter) {
+      // Hide all bottom modules first
+      DOM.cookieConsentGate.classList.add("hidden");
+      DOM.endingDebriefBox.classList.add("hidden");
+      DOM.chapterNextFooter.classList.add("hidden");
+
+      // In Paged mode, show the climax gate / debrief / next button once the reader reaches the last panel
+      const isAtEndOfChapter =
+        state.readingMode === "scroll" || state.currentPanelIndex === chapter.panels.length - 1;
+
+      if (!isAtEndOfChapter) {
+        return;
+      }
+
+      if (chapter.id === "ch3") {
+        // Show Chapter 3 Interactive Cookie & T&C Gate
+        DOM.cookieConsentGate.classList.remove("hidden");
+      } else if (chapter.isEnding) {
+        // Show Ending Awareness Debrief Box
+        const debriefData =
+          chapter.endingType === "bad" ? MANGA_CONFIG.debriefs.bad : MANGA_CONFIG.debriefs.good;
+
+        DOM.debriefBadge.textContent = debriefData.badgeText;
+        DOM.debriefBadge.className =
+          "px-3 py-1 rounded-full font-mono text-xs font-bold uppercase border-2 border-ink " +
+          (chapter.endingType === "bad"
+            ? "bg-coralAccent text-white"
+            : "bg-mintSafe text-white");
+
+        DOM.debriefTitle.textContent = debriefData.title;
+        DOM.debriefBody.textContent = debriefData.body;
+        DOM.btnReplayChoice.textContent = debriefData.replayLabel;
+
+        DOM.debriefTips.innerHTML = debriefData.tips
+          .map(tip => `<p class="font-semibold">${tip}</p>`)
+          .join("");
+
+        DOM.endingDebriefBox.classList.remove("hidden");
+      } else if (chapter.nextChapterId) {
+        // Show Continue to Next Chapter button (Chapters 1 & 2)
+        DOM.nextChapterLabel.textContent = chapter.nextButtonText;
+        DOM.chapterNextFooter.classList.remove("hidden");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * EVENT LISTENERS
+     * =========================================================================
+     */
+    function bindEvents() {
+      // Top Nav
+      DOM.navLogoBtn.addEventListener("click", showHomeView);
+      DOM.navHomeBtn.addEventListener("click", showHomeView);
+
+      // About Modal
+      DOM.navAboutBtn.addEventListener("click", () => {
+        DOM.aboutModal.classList.remove("hidden");
+      });
+      DOM.btnCloseAbout.addEventListener("click", () => {
+        DOM.aboutModal.classList.add("hidden");
+      });
+      DOM.btnCloseAboutFooter.addEventListener("click", () => {
+        DOM.aboutModal.classList.add("hidden");
+      });
+      DOM.aboutModal.addEventListener("click", e => {
+        if (e.target === DOM.aboutModal) {
+          DOM.aboutModal.classList.add("hidden");
+        }
+      });
+
+      // Homepage CTAs
+      DOM.btnReadFirst.addEventListener("click", () => openChapter("ch1"));
+      DOM.btnJumpCh3.addEventListener("click", () => openChapter("ch3"));
+
+      // Reader Toolbar Controls
+      DOM.btnBackSeries.addEventListener("click", showHomeView);
+      DOM.btnFooterHome.addEventListener("click", showHomeView);
+      DOM.btnEndingHome.addEventListener("click", showHomeView);
+
+      DOM.readerChapterSelect.addEventListener("change", e => {
+        openChapter(e.target.value);
+      });
+
+      DOM.btnToggleMode.addEventListener("click", () => {
+        state.readingMode = state.readingMode === "scroll" ? "paged" : "scroll";
+        state.currentPanelIndex = 0;
+        renderReaderPanels();
+      });
+
+      // Paged Mode Controls
+      DOM.btnPrevPanel.addEventListener("click", () => {
+        if (state.currentPanelIndex > 0) {
+          state.currentPanelIndex--;
+          renderReaderPanels();
+          window.scrollTo({ top: 100, behavior: "smooth" });
+        }
+      });
+
+      DOM.btnNextPanel.addEventListener("click", () => {
+        const chapter = MANGA_CONFIG.chapters[state.currentChapterId];
+        if (state.currentPanelIndex < chapter.panels.length - 1) {
+          state.currentPanelIndex++;
+          renderReaderPanels();
+          window.scrollTo({ top: 100, behavior: "smooth" });
+        }
+      });
+
+      // Next Chapter Button (Ch1 -> Ch2, Ch2 -> Ch3)
+      DOM.btnNextChapter.addEventListener("click", () => {
+        const chapter = MANGA_CONFIG.chapters[state.currentChapterId];
+        if (chapter && chapter.nextChapterId) {
+          openChapter(chapter.nextChapterId);
+        }
+      });
+
+      // Chapter 3 Terms & Conditions Accordion
+      DOM.btnToggleTnc.addEventListener("click", () => {
+        const isHidden = DOM.tncDrawer.classList.contains("hidden");
+        if (isHidden) {
+          DOM.tncDrawer.classList.remove("hidden");
+          DOM.btnToggleTnc.setAttribute("aria-expanded", "true");
+          DOM.tncChevron.textContent = "Hide ▲";
+        } else {
+          DOM.tncDrawer.classList.add("hidden");
+          DOM.btnToggleTnc.setAttribute("aria-expanded", "false");
+          DOM.tncChevron.textContent = "Expand ▼";
+        }
+      });
+
+      // Chapter 3 Branching Decisions
+      DOM.btnAcceptCookies.addEventListener("click", () => {
+        state.unlockedEndingId = "badEnding";
+        openChapter("badEnding");
+      });
+
+      DOM.btnDeclineCookies.addEventListener("click", () => {
+        state.unlockedEndingId = "goodEnding";
+        openChapter("goodEnding");
+      });
+
+      // Replay Choice Button
+      DOM.btnReplayChoice.addEventListener("click", () => {
+        openChapter("ch3");
+      });
+
+      // Keyboard Arrow Support for Paged Mode & Escape for Modal
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && !DOM.aboutModal.classList.contains("hidden")) {
+          DOM.aboutModal.classList.add("hidden");
+          return;
+        }
+
+        if (!DOM.viewReader.classList.contains("hidden") && state.readingMode === "paged") {
+          const chapter = MANGA_CONFIG.chapters[state.currentChapterId];
+          if (e.key === "ArrowRight" && state.currentPanelIndex < chapter.panels.length - 1) {
+            state.currentPanelIndex++;
+            renderReaderPanels();
+          } else if (e.key === "ArrowLeft" && state.currentPanelIndex > 0) {
+            state.currentPanelIndex--;
+            renderReaderPanels();
+          }
+        }
+      });
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      initHomepage();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
